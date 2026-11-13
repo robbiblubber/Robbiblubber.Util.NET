@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <ApplicationIcon>robbiblubber_shell.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="robbiblubber_shell.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="license.txt">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="readme.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Robbiblubber.Spellbook" Version="3.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters.Ftp\Robbiblubber.Util.FileStorageAdapters.Ftp.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters.LocalFileSystem\Robbiblubber.Util.FileStorageAdapters.LocalFileSystem.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters.SharePoint\Robbiblubber.Util.FileStorageAdapters.SharePoint.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters.Ssh\Robbiblubber.Util.FileStorageAdapters.Ssh.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters\Robbiblubber.Util.FileStorageAdapters.csproj" />
+  </ItemGroup>
+
+</Project>

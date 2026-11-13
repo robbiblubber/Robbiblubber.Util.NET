@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Robbiblubber.Util.PdfText.Cli": {
+      "commandName": "Project",
+      "commandLineArgs": "C:\\home\\test\\Vlad.pdf C:\\home\\test\\Vald.txt"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

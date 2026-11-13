@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Title>robbiblubber.org SharePoint File System Adapter Library</Title>
+    <Version>1.0.2</Version>
+    <Authors>Alexander Lang</Authors>
+    <Company>robbiblubber.org</Company>
+    <Product>robbiblubber.org Utility Libraries</Product>
+    <Description>
+      The robbiblubber.org SharePoint File System Adapter Library provides a Microsoft Graph based file storage adapter for SharePoint Online document libraries.
+    </Description>
+    <Copyright>© 2026 robbiblubber.org</Copyright>
+    <PackageProjectUrl>https://bitbucket.org/robbiblubber/robbiblubber.util.filestorageadapters.net/</PackageProjectUrl>
+    <PackageIcon>nuget_robbiblubber.png</PackageIcon>
+    <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.util.filestorageadapters.net/</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>file-storage;filesystem;storage-adapter;sharepoint;sharepoint-online;microsoft-graph;microsoft-365</PackageTags>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <PackageLicenseFile>license.txt</PackageLicenseFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Graph" Version="6.8.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="license.txt">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="readme.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="nuget_robbiblubber.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Robbiblubber.Util.FileStorageAdapters\Robbiblubber.Util.FileStorageAdapters.csproj" />
+  </ItemGroup>
+
+</Project>
