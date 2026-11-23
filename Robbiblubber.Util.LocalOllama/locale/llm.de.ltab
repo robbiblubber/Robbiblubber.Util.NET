@@ -1,0 +1,43 @@
+﻿cid = lang.def;
+version = 3.0;
+
+data
+{
+    cancel = Abbrechen;
+    confirmpull = „$MODEL“ in die gemeinsame Ollama-Installation herunterladen? Modelle können mehrere GB benötigen.;
+    count = Verbunden. Verfügbare Modelle: $COUNT.;
+    downloading = Ollama wird heruntergeladen …;
+    empty = Verbunden. Der Server hat eine leere Modellliste geliefert.;
+    endpoint = Basisadresse;
+    entermodel = Gib zuerst einen Modellnamen ein.;
+    failed = Der Vorgang ist fehlgeschlagen.;
+    installing = Ollama wird installiert …;
+    key = API-Key (optional);
+    list = Verbindung prüfen / Modelle anzeigen;
+    local = Lokales Ollama;
+    model = Modell;
+    offline = Ollama ist nicht erreichbar. Wähle „Ollama starten / installieren“.;
+    ok = OK;
+    provider = Anbieter;
+    pull = Modell herunterladen …;
+    remote = OpenAI-kompatible API;
+    setup = Ollama starten / installieren;
+    starting = Ollama wird gestartet …;
+    stop = Stoppen;
+    stopped = Vorgang abgebrochen.;
+    stopping = Vorgang wird beendet. Ein laufender Installer schließt zuerst ab.;
+    title = Sprachmodell konfigurieren;
+    verifying = Installer wird geprüft …;
+    waiting_for_api = Warten auf die Ollama-API …;
+    working = Verbindung wird hergestellt …;
+}
+
+header
+{
+    author = robbiblubber.org;
+    key = llm;
+    lang = de;
+    name = Language Models (Deutsch);
+    prefixes = llm;
+    version = 1.0;
+}

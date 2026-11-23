@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Windows Forms dialogs for robbiblubber.org language model configuration.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="locale\*.ltab" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\Robbiblubber.Spellbook.NET\Robbiblubber.Spellbook.Controls\Robbiblubber.Spellbook.Controls.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.LanguageModels\Robbiblubber.Util.LanguageModels.csproj" />
+  </ItemGroup>
+</Project>

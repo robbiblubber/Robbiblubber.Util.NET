@@ -1,0 +1,84 @@
+﻿cid = lang.def;
+version = 3.0;
+
+data
+{
+    api.auth.rejected = The endpoint rejected the API key. Check that the key belongs to this provider.;
+    api.auth.required = This endpoint requires an API key.;
+    cancel = Cancel;
+    choose = Choose a model or enter its name. The selected model is prepared when you save Settings.;
+    copilot = GitHub Copilot;
+    copilot.account = Signed in to GitHub Copilot as $USER.;
+    copilot.browser = Finish signing in in your browser, then return here.;
+    copilot.connected = Signed in to GitHub Copilot.;
+    copilot.count = Available models: $COUNT.;
+    copilot.empty = Your account has no available Copilot models. Check your Copilot access and organization settings.;
+    copilot.required = Sign in with GitHub to load the Copilot models available to your account.;
+    copilot.signin = Sign in with GitHub…;
+    copilot.timeout = The Copilot connection or sign-in timed out.;
+    count = Connected. Available models: $COUNT.;
+    download = Download;
+    downloading = Downloading Ollama…;
+    empty = Connected. The server returned an empty model list.;
+    endpoint = Base address;
+    failed = The operation failed.;
+    installed = Installed;
+    installing = Installing Ollama…;
+    key = API key (optional);
+    key.openai.missing = OpenAI requires an API key. Create one at platform.openai.com/api-keys.;
+    key.required = API key;
+    limit.credits = No API credits remain. Check Billing for the organization that owns this API key.;
+    limit.spend = An API spending limit was reached. Check the spending limits for this API key, project or organization.;
+    limit.quota = API quota is unavailable. Check the credit balance and usage limits for the organization that owns this API key.;
+    limit.rate = The API rate limit was reached. Wait briefly before trying again.;
+    local = Ollama;
+    model = Model;
+    model.remote.missing = “$MODEL” is not installed on this Ollama server. Have its administrator install it or select an installed model.;
+    offline = Ollama is started or installed when you save Settings.;
+    ok = OK;
+    password.confirm = Confirm;
+    password.create = Set Password;
+    password.invalid = The password is incorrect or the file is damaged.;
+    password.label = Password;
+    password.mismatch = The passwords do not match.;
+    password.set.prompt = Set a password for “$FILE”.;
+    password.unlock = Unlock model configuration;
+    password.unlock.prompt = Enter the password for “$FILE”.;
+    provider = Provider;
+    remote = OpenAI-compatible API;
+    saving = Saving configuration…;
+    starting = Starting Ollama…;
+    stop = Stop;
+    stopped = Operation cancelled.;
+    stopping = Stopping… An active installer will finish first.;
+    stopping.connection = Stopping…;
+    test = Test Model;
+    test.azure.badrequest = Azure rejected the chat request (HTTP 400). Use your resource’s /openai/v1/ base URL and a deployment that supports Chat Completions.;
+    test.badrequest = The provider rejected the chat request (HTTP 400). Check the base address and model.;
+    test.choose = Select a model or enter its ID first.;
+    test.empty = The model responded but returned no text for the test message.;
+    test.error.code = Provider code: $CODE;
+    test.error.parameter = Parameter: $PARAMETER;
+    test.forbidden = The provider denied access to chat or to this model.;
+    test.invalid = The endpoint did not return an OpenAI-compatible chat response.;
+    test.limit = The provider returned HTTP 429 without specifying the limit. Check your API account or try again later.;
+    test.local.unavailable = If local Ollama or the model is missing, save Settings to prepare it and then try again.;
+    test.notfound = The provider could not find this model or chat endpoint. Check the model ID and base address.;
+    test.ok = The model returned a response.;
+    test.running = Sending a short test message…;
+    test.timeout = The model test timed out.;
+    title = Language model settings;
+    verifying = Verifying installer…;
+    waiting_for_api = Waiting for the Ollama API…;
+    working = Connecting…;
+}
+
+header
+{
+    author = robbiblubber.org;
+    key = llm;
+    lang = en;
+    name = Language Models (English);
+    prefixes = llm;
+    version = 1.0;
+}

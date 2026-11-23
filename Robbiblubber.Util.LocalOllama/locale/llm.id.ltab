@@ -1,0 +1,43 @@
+﻿cid = lang.def;
+version = 3.0;
+
+data
+{
+    cancel = Batal;
+    confirmpull = Unduh “$MODEL” ke instalasi Ollama bersama? Model dapat memerlukan beberapa GB.;
+    count = Terhubung. Jumlah model: $COUNT.;
+    downloading = Mengunduh Ollama…;
+    empty = Terhubung. Daftar model kosong.;
+    endpoint = Alamat dasar;
+    entermodel = Masukkan nama model terlebih dahulu.;
+    failed = Operasi gagal.;
+    installing = Menginstal Ollama…;
+    key = Kunci API (opsional);
+    list = Uji koneksi / daftar model;
+    local = Ollama lokal;
+    model = Model;
+    offline = Ollama tidak aktif. Pilih “Jalankan / instal Ollama”.;
+    ok = OK;
+    provider = Penyedia;
+    pull = Unduh model…;
+    remote = API kompatibel OpenAI;
+    setup = Jalankan / instal Ollama;
+    starting = Menjalankan Ollama…;
+    stop = Hentikan;
+    stopped = Operasi dibatalkan.;
+    stopping = Menghentikan. Instalasi yang sedang berjalan akan diselesaikan dahulu.;
+    title = Pengaturan model bahasa;
+    verifying = Memverifikasi penginstal…;
+    waiting_for_api = Menunggu API Ollama…;
+    working = Menghubungkan…;
+}
+
+header
+{
+    author = robbiblubber.org;
+    key = llm;
+    lang = id;
+    name = Language Models (Bahasa Indonesia);
+    prefixes = llm;
+    version = 1.0;
+}

@@ -1,0 +1,84 @@
+﻿cid = lang.def;
+version = 3.0;
+
+data
+{
+    api.auth.rejected = Der Endpunkt hat den API-Key abgelehnt. Prüfe, ob der Schlüssel zu diesem Anbieter gehört.;
+    api.auth.required = Dieser Endpunkt benötigt einen API-Key.;
+    cancel = Abbrechen;
+    choose = Wähle ein Modell oder gib seinen Namen ein. Beim Speichern der Einstellungen wird das Modell vorbereitet.;
+    copilot = GitHub Copilot;
+    copilot.account = Bei GitHub Copilot als $USER angemeldet.;
+    copilot.browser = Schließe die Anmeldung im Browser ab und kehre dann hierher zurück.;
+    copilot.connected = Bei GitHub Copilot angemeldet.;
+    copilot.count = Verfügbare Modelle: $COUNT.;
+    copilot.empty = Für dein Konto sind keine Copilot-Modelle verfügbar. Prüfe deinen Copilot-Zugang und die Einstellungen deiner Organisation.;
+    copilot.required = Melde dich bei GitHub an, um die für dein Konto verfügbaren Copilot-Modelle zu laden.;
+    copilot.signin = Bei GitHub anmelden…;
+    copilot.timeout = Zeitüberschreitung beim Verbinden oder Anmelden bei Copilot.;
+    count = Verbunden. Verfügbare Modelle: $COUNT.;
+    download = Zum Download;
+    downloading = Ollama wird heruntergeladen …;
+    empty = Verbunden. Der Server hat eine leere Modellliste geliefert.;
+    endpoint = Basisadresse;
+    failed = Der Vorgang ist fehlgeschlagen.;
+    installed = Installiert;
+    installing = Ollama wird installiert …;
+    key = API-Key (optional);
+    key.openai.missing = OpenAI benötigt einen API-Key. Erstelle ihn unter platform.openai.com/api-keys.;
+    key.required = API-Key;
+    limit.credits = Das API-Guthaben ist aufgebraucht. Prüfe die Abrechnung der Organisation, zu der dieser API-Key gehört.;
+    limit.spend = Ein API-Ausgabenlimit wurde erreicht. Prüfe die Limits für diesen API-Key, das Projekt oder die Organisation.;
+    limit.quota = Es ist kein API-Kontingent verfügbar. Prüfe Guthaben und Nutzungslimits der Organisation, zu der dieser API-Key gehört.;
+    limit.rate = Das API-Anfragenlimit wurde erreicht. Warte kurz und versuche es erneut.;
+    local = Ollama;
+    model = Modell;
+    model.remote.missing = „$MODEL“ ist auf diesem Ollama-Server nicht installiert. Lass es dort installieren oder wähle ein vorhandenes Modell.;
+    offline = Ollama wird beim Speichern der Einstellungen gestartet oder installiert.;
+    ok = OK;
+    password.confirm = Bestätigen;
+    password.create = Kennwort festlegen;
+    password.invalid = Das Kennwort ist falsch oder die Datei ist beschädigt.;
+    password.label = Kennwort;
+    password.mismatch = Die Kennwörter stimmen nicht überein.;
+    password.set.prompt = Lege ein Kennwort für „$FILE“ fest.;
+    password.unlock = Modellkonfiguration entsperren;
+    password.unlock.prompt = Gib das Kennwort für „$FILE“ ein.;
+    provider = Anbieter;
+    remote = OpenAI-kompatible API;
+    saving = Konfiguration wird gespeichert …;
+    starting = Ollama wird gestartet …;
+    stop = Stoppen;
+    stopped = Vorgang abgebrochen.;
+    stopping = Vorgang wird beendet. Ein laufender Installer schließt zuerst ab.;
+    stopping.connection = Wird abgebrochen…;
+    test = Modell testen;
+    test.azure.badrequest = Azure hat die Chat-Anfrage abgelehnt (HTTP 400). Verwende die Basisadresse deiner Ressource mit /openai/v1/ und ein Deployment, das Chat Completions unterstützt.;
+    test.badrequest = Der Anbieter hat die Chat-Anfrage abgelehnt (HTTP 400). Prüfe Basisadresse und Modell.;
+    test.choose = Wähle zuerst ein Modell oder gib seine ID ein.;
+    test.empty = Das Modell hat geantwortet, aber keinen Text zurückgegeben.;
+    test.error.code = Anbietercode: $CODE;
+    test.error.parameter = Parameter: $PARAMETER;
+    test.forbidden = Der Anbieter hat den Zugriff auf Chat oder dieses Modell verweigert.;
+    test.invalid = Der Endpunkt hat keine OpenAI-kompatible Chat-Antwort geliefert.;
+    test.limit = Der Anbieter meldet HTTP 429 ohne nähere Angabe. Prüfe dein API-Konto oder versuche es später erneut.;
+    test.local.unavailable = Falls Ollama oder das Modell lokal fehlt, speichere zuerst die Einstellungen und wiederhole dann den Test.;
+    test.notfound = Der Anbieter konnte dieses Modell oder den Chat-Endpunkt nicht finden. Prüfe Modell-ID und Basisadresse.;
+    test.ok = Das Modell hat geantwortet.;
+    test.running = Kurze Testnachricht wird gesendet …;
+    test.timeout = Zeitüberschreitung beim Modelltest.;
+    title = Sprachmodell konfigurieren;
+    verifying = Installer wird geprüft …;
+    waiting_for_api = Warten auf die Ollama-API …;
+    working = Verbindung wird hergestellt …;
+}
+
+header
+{
+    author = robbiblubber.org;
+    key = llm;
+    lang = de;
+    name = Language Models (Deutsch);
+    prefixes = llm;
+    version = 1.0;
+}

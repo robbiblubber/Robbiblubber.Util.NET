@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Shared language model configuration and connectivity for robbiblubber.org applications.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Exclude the former UI files in worktrees updated by extracting a source delta. -->
+    <Compile Remove="ModelSettingsWindow.cs;_ModelPasswordWindow.cs" />
+    <InternalsVisibleTo Include="Robbiblubber.Util.LanguageModels.Controls" />
+    <PackageReference Include="GitHub.Copilot.SDK" Version="1.0.34" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <ProjectReference Include="..\..\Robbiblubber.Spellbook.NET\Robbiblubber.Spellbook\Robbiblubber.Spellbook.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.LocalOllama\Robbiblubber.Util.LocalOllama.csproj" />
+  </ItemGroup>
+  <Target Name="_RegisterCopilotLicense" AfterTargets="_RegisterCopilotCliForCopy"
+          Condition="'$(_CopilotCacheDir)' != '' And Exists('$(_CopilotCacheDir)\LICENSE.md')">
+    <ItemGroup>
+      <ContentWithTargetPath Include="$(_CopilotCacheDir)\LICENSE.md"
+                             TargetPath="runtimes\$(_CopilotRid)\native\GitHub-Copilot-CLI-LICENSE.md"
+                             CopyToOutputDirectory="PreserveNewest"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>
