@@ -1,103 +1,66 @@
 # robbiblubber.org Language Models Library
 
-The robbiblubber.org Language Models Library provides shared language model
-configuration, connection settings and model testing for applications. It
-targets .NET 8 and .NET 10. The Windows Forms dialogs are provided by the
-[Language Models Controls Library](../Robbiblubber.Util.LanguageModels.Controls/readme.md).
+The robbiblubber.org Language Models Library provides model configuration,
+client creation and model testing for .NET 8 and .NET 10. It supports
+Ollama, OpenAI-compatible APIs and GitHub Copilot. The Windows Forms dialogs
+are provided by [Language Models Controls](../Robbiblubber.Util.LanguageModels.Controls/readme.md).
 
-The library is part of [Robbiblubber.Util.NET](https://github.com/robbiblubber/Robbiblubber.Util.NET).
-For general information see [robbiblubber.org](https://robbiblubber.org/).
-Add a project reference to `Robbiblubber.Util.LanguageModels` to use the library.
+The repository can be found at [Robbiblubber.Util.NET](https://github.com/robbiblubber/Robbiblubber.Util.NET).
 
+## Connecting an application
 
-## Usage
+The application owns the AI enable switch and selects its settings file or
+the shared one. **`ModelConfigurationFile.GetStatus`** reports `Enabled`,
+`IsConfigured`, any configuration `Issue` and the effective `ApiType`,
+`BaseUrl` and `Model`. These checks use the saved settings. To make
+an OpenAI-compatible request, check both `Enabled` and `IsConfigured`
+then call **`CreateHttpClient()`** on the status to obtain a caller-owned
+client with the selected address and authentication.
 
-The application stores its own AI enable switch and chooses either its own
-settings file or the shared file. Pass those choices to `GetStatus` when an
-AI feature needs the configuration.
+For a loaded configuration or draft, use **`ModelConfiguration.GetStatus`**
+to check its settings and **`TestAsync`** to send a fixed test message.
+**`ModelConfiguration.Provider`**, **`ApiType`** and **`Model`** describe the
+active profile. Ollama uses the OpenAI-compatible inference API, with the
+`/v1/` path derived from the configured Ollama server root. For another
+OpenAI-compatible provider, configure its API base address, model ID and
+any required API key. For Azure OpenAI, use the resource's `/openai/v1/`
+base address and a Chat Completions deployment name as the model.
 
-```csharp
-using Robbiblubber.Util.LanguageModels;
+Use **`PrepareAsync`** to prepare the model before accepting changed settings.
+With an HTTP loopback Ollama server root, preparation uses the running instance
+or starts or installs Ollama as needed. Ollama pulls a missing model into its
+own model directory. For an Ollama server on another host, the model dropdown
+lists its installed models and its administrator installs additional models.
+For an OpenAI-compatible provider, the dropdown requests its catalog. A known
+model ID can also be entered directly in the dialog.
 
-static HttpClient? OpenModelClient(string applicationFile, bool shared,
-                                   bool enabled, string? password = null)
-{
-    ModelConfigurationStatus status =
-        ModelConfigurationFile.GetStatus(applicationFile, shared, enabled, password);
+## GitHub Copilot
 
-    if(!status.Enabled || !status.IsConfigured) { return null; }
+The Copilot profile uses **`ModelApiType.GITHUB_COPILOT`** and has no HTTP base
+address. The settings file contains the provider and model ID. The Copilot
+runtime stores the current user's sign-in in its credential store.
+Use **`CompleteWithCopilotAsync`** on the loaded configuration to send a text
+prompt, or **`TestAsync`** for the fixed test message.
+Update applications that use the same shared settings before selecting Copilot
+in that file. A file with Copilot selected uses DDN format version 2.
 
-    return status.ApiType == ModelApiType.OPENAI_COMPATIBLE
-        ? status.CreateHttpClient()
-        : null;
-}
-```
+The GitHub Copilot SDK acquires its matching runtime during the build. Include
+the generated `runtimes` directory in application distributions. For Windows
+publishes built on a different operating system, select a Windows runtime
+identifier such as `win-x64` or `win-arm64`.
 
-- `Enabled` reflects the application's setting. `IsConfigured` reports
-  whether the required values are present. `Issue` explains incomplete
-  configurations, such as a locked file or a missing model.
-- `ApiType` selects the protocol. `BaseUrl` is the effective HTTP address
-  when applicable, and `Model` is the model ID or deployment name.
-- `GetStatus` checks the settings without contacting the provider. Use
-  `TestAsync` on a loaded `ModelConfiguration` to send a short test prompt.
-  The result indicates whether the provider returned text.
-- The example opens a caller-owned HTTP client. A feature that also supports
-  GitHub Copilot can use the Copilot SDK for that API type.
+## Loading and saving
 
+Create **`ModelConfigurationFile`** with the application's path and the chosen
+scope. The shared scope uses
+`%LOCALAPPDATA%\robbiblubber.org\LanguageModels\settings.dat`.
+**`IsPasswordProtected`** reports the state of the selected file without opening
+a password dialog. **`Read`** returns that file's configuration or defaults if
+the file does not exist. **`Save`** writes just the selected file.
 
-## Providers
-
-| Provider | API type | Configuration |
-| --- | --- | --- |
-| Ollama | `OPENAI_COMPATIBLE` | Ollama server root and model name. The library adds `v1/` to the HTTP base address used for inference. |
-| OpenAI-compatible API | `OPENAI_COMPATIBLE` | API base address, model ID and optional key. Use the versioned base path, such as `https://api.openai.com/v1/`. For a supported Azure OpenAI endpoint, use the resource's `/openai/v1/` base path and the deployment name as the model ID. |
-| GitHub Copilot | `GITHUB_COPILOT` | Copilot model ID. The runtime uses the current user's sign-in. `BaseUrl` is null. |
-
-`ModelConfiguration.Provider` identifies the active profile. Each profile
-keeps its own fields, so switching providers preserves the other selections.
-`ModelConfiguration.ApiType` and `ModelConfiguration.Model` describe the
-active selection. An application feature decides which API types it supports.
-
-Call `PrepareAsync(status, lookUp, token)` before committing a changed
-configuration when the selected Ollama endpoint or model may need setup.
-With a loopback HTTP server root, preparation can start or install Ollama
-through the [Local Ollama Library](../Robbiblubber.Util.LocalOllama/readme.md)
-and download the selected model if it is missing. For another Ollama
-endpoint, preparation checks that the selected model is already installed
-on the server. For OpenAI-compatible providers and GitHub Copilot, use
-`TestAsync` for a connection and model check.
-
-
-## Configuration files
-
-`ModelConfigurationFile(applicationFile, shared)` opens the selected DDN
-file. The application supplies its own file path. On Windows, the shared file
-is `%LOCALAPPDATA%\robbiblubber.org\LanguageModels\settings.dat`.
-
-- `Exists` reports whether the selected file exists. `IsPasswordProtected`
-  can be checked before asking for a password.
-- `Read(password)` returns a `ModelConfiguration` from the selected file.
-  A missing file returns the initial Ollama configuration.
-- `Save(configuration, password)` writes to the selected scope and checks
-  whether another application changed the file since it was opened. If it has
-  changed, reopen the file before saving again.
-
-A file password protects the entire configuration with Spellbook Argon2 and
-AES-GCM. With no file password on Windows, the API key is stored using
-Windows DPAPI for the current user. After copying such a file to another
-Windows account, enter the key again. Outside Windows, use a file password
-when saving a configuration that contains an API key.
-
-
-## GitHub Copilot deployment
-
-The GitHub Copilot SDK acquires its matching runtime during the build.
-Include the generated `runtimes` directory and the Copilot CLI license in
-application distributions. When publishing for Windows from another
-operating system, specify the Windows runtime identifier, such as
-`win-x64` or `win-arm64`.
-
-The DDN file stores the provider and model ID. The Copilot runtime manages
-the sign-in separately. A file with Copilot selected uses DDN format version
-2. Update applications that share the same file before selecting Copilot
-in it.
+Password protection uses Spellbook Argon2 and AES-GCM for the entire file.
+On Windows, if no file password is set, the API key is protected separately
+with Windows DPAPI for the current user. After moving a file to another Windows
+account, enter the API key again. Outside Windows, a file password is required
+to save a configuration containing an API key. Password-protected files from
+previous versions remain readable.

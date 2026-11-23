@@ -2,95 +2,92 @@
 
 The robbiblubber.org Local Ollama Library connects .NET applications to a
 local Ollama server. Applications running under the same user account can
-share one installation, server and set of installed models. On Windows,
-the library can also locate, start and install Ollama. On Linux and macOS,
-it connects to an already running server.
+share one installation and its installed models. On Windows, the library
+can also locate, start, and install Ollama. On Linux and macOS, it can
+connect to a server that is already running.
 
-The library targets .NET 8 and .NET 10 and has no external dependencies on
-UI frameworks or NuGet packages. Add a project reference to
-`Robbiblubber.Util.LocalOllama` to use the library.
+The library targets .NET 8 and .NET 10 and can be used by adding a project
+reference to `Robbiblubber.Util.LocalOllama`. It has no external dependencies
+on UI frameworks or NuGet packages.
 
-The library is part of [Robbiblubber.Util.NET](https://github.com/robbiblubber/Robbiblubber.Util.NET).
-For general information see [robbiblubber.org](https://robbiblubber.org/).
+The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
+For general information see http://robbiblubber.org/.
 
 The robbiblubber.org Local Ollama Library is provided under the MIT license
-and may be used under the conditions of this [license agreement](license.txt).
+and may be used without restrictions under the conditions of this license
+agreement.
 
 
-## Usage
+## Connecting to Ollama
 
-Use `EnsureConnectedAsync` when the application needs a connection. The
-following example allows automatic installation and returns a client for
-the OpenAI-compatible API.
+**`OllamaSetup`** uses `http://127.0.0.1:11434/` by default. To use a
+different local port, pass the HTTP server root to the constructor.
+
+- Use `TryConnectAsync()` to check whether Ollama is available. It returns
+  an `OllamaConnection` on success or `null` if the connection is refused.
+  A timeout, HTTP error, or invalid model list raises an exception.
+- Use `EnsureConnectedAsync()` when the application needs a connection. It
+  reuses a running server and can start an existing Windows installation.
+- Use `EnsureConnectedAsync(installIfMissing: true)` for a Windows setup
+  action that may also download and install Ollama.
+
+**`OllamaConnection`** exposes the server root through `BaseAddress` and the
+OpenAI-compatible API address through `OpenAiBaseAddress`. Its `Models`
+property lists the model names returned by `GET /api/tags` at connection
+time. An empty list is valid, for example immediately after installation.
+
+
+## Windows Setup
+
+`OllamaSetup.FindInstallation()` looks for `ollama.exe` in the installer
+registry entries, the default per-user installation directory, and the
+directories on `PATH`. It returns the executable path if found.
+
+If installation is requested and the executable is missing, the library
+downloads the official Windows installer, verifies its Authenticode signature
+and publisher, and runs it silently. If the API still needs to be started,
+the library runs `ollama serve` and waits for the API to respond.
+
+A per-user lock coordinates setup when two applications request Ollama at
+the same time. The server remains available to other applications when the
+application that started it closes. Update an existing installation through
+Ollama's own update process.
+
+
+## Example
 
 ```csharp
 using Robbiblubber.Util.LocalOllama;
 
-static async Task<HttpClient> OpenLocalAiClientAsync(
-    bool installIfMissing, CancellationToken cancellationToken,
-    IProgress<OllamaSetupProgress>? progress = null)
+// Call from a setup action that allows Ollama to be installed.
+static async Task<HttpClient> OpenLocalAiClientAsync(CancellationToken cancellationToken)
 {
     OllamaSetup setup = new();
     OllamaConnection connection = await setup.EnsureConnectedAsync(
-        installIfMissing: installIfMissing, progress: progress,
-        cancellationToken: cancellationToken);
+        installIfMissing: true, cancellationToken: cancellationToken);
 
     return connection.CreateHttpClient(openAiCompatible: true);
 }
 ```
 
-- `OllamaSetup` defaults to `http://127.0.0.1:11434/`. For another local
-  port, pass the loopback HTTP server root to the constructor, for example
-  `new OllamaSetup(new Uri("http://127.0.0.1:11435/"))`.
-- `TryConnectAsync` checks the API without starting or installing Ollama.
-  It returns null when the connection is refused. A timeout, an HTTP
-  error or an invalid model list raises an exception.
-- `EnsureConnectedAsync` reuses a running server or starts an existing
-  Windows installation. Pass `installIfMissing: true` to allow a download
-  and installation when Ollama cannot be found.
+The returned client uses the OpenAI-compatible base address ending in
+`/v1/`. For example, a request to `"models"` resolves to `/v1/models`.
+Use `CreateHttpClient()` for native paths such as `"api/tags"`. The caller
+owns the client and can reuse it for the application session.
+
+For applications that let the user choose a provider and model, see
+[Language Models](../Robbiblubber.Util.LanguageModels/readme.md). Its
+preparation step uses this library to connect to local Ollama and can then
+download the selected model into Ollama's model directory.
 
 
-## Connection and models
+## Progress and Cancellation
 
-| Member | Result |
-| --- | --- |
-| `BaseAddress` | Server root for native requests such as `api/tags`. |
-| `OpenAiBaseAddress` | Base address ending in `/v1/` for requests such as `models`. |
-| `Models` | Model names reported by `GET /api/tags` when the connection was checked. An empty list is valid. |
-| `CreateHttpClient(openAiCompatible)` | A caller-owned HTTP client. The default uses the native server root. Pass `true` for the OpenAI-compatible base address. |
-
-Call `TryConnectAsync` again to refresh the model list after adding models.
-Applications can manage models and send inference requests through the
-returned HTTP client. The
-[Language Models Library](../Robbiblubber.Util.LanguageModels/readme.md)
-uses this library to prepare a selected local model in its configuration flow.
-
-
-## Windows setup
-
-`OllamaSetup.FindInstallation()` searches installer registry entries, the
-default per-user installation directory and the directories listed on
-`PATH`. It returns the executable path if found.
-
-When installation is allowed and the executable is missing, the library
-downloads the official Windows installer, verifies its Authenticode
-signature and publisher, and runs it silently. If needed, it then runs
-`ollama serve` and waits for the API. A per-user lock coordinates setup
-when multiple applications request it at the same time. The server stays
-available when the application that started it closes.
-
-For updates, use Ollama's own update mechanism or installer. The library
-reuses an existing executable on subsequent connections.
-
-
-## Progress and cancellation
-
-Pass an `IProgress<OllamaSetupProgress>` to `EnsureConnectedAsync` to
-display the current setup stage. The stages cover installer download,
-verification, installation, server startup and waiting for the API.
-`BytesReceived` reports the number of bytes transferred. `TotalBytes` is
-available when the server reports the installer size.
+Pass an `IProgress<OllamaSetupProgress>` to `EnsureConnectedAsync()` to
+display the current setup stage. During the installer download,
+`BytesReceived` gives the number of bytes transferred and `TotalBytes`
+gives the download size when available.
 
 Both connection methods accept a `CancellationToken`. Cancellation can
-interrupt a download or a wait for the API. Once the Windows installer has
-started, the library waits for it to finish before reporting cancellation.
+interrupt a download or a wait for the server. Once the Windows installer
+has started, the library waits for it to exit before reporting cancellation.

@@ -50,7 +50,7 @@ public sealed class ModelSettingsWindow: Form
 	private string? _CopilotLogin;
 
 	/// <summary>Editable model list.</summary>
-	private readonly ComboBox _CboModel = new() { DrawMode = DrawMode.OwnerDrawFixed };
+	private readonly ThemedComboBox _CboModel = new() { DropDownStyle = ThemedComboBoxStyle.COMBO };
 
 
 	/// <summary>Installed model keys at the current endpoint, or null before discovery.</summary>
@@ -136,7 +136,6 @@ public sealed class ModelSettingsWindow: Form
 		CancelButton = _ButtonCancel;
 		_ButtonCancel.DialogResult = DialogResult.None;
 
-		_CboModel.DrawItem += _CboModel_DrawItem;
 		Shown += _Window_Shown;
 		_CboModel.DropDown += _CboModel_DropDown;
 		_CboModel.TextChanged += _CboModel_TextChanged;
@@ -345,6 +344,7 @@ public sealed class ModelSettingsWindow: Form
 		_ReadFields();
 		using CancellationTokenSource operation = new();
 		_Operation = operation;
+		UseWaitCursor = true;
 		_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = false;
 		_ButtonOK.Enabled = _ButtonTest.Enabled = false;
 		_ButtonCancel.Text = _T("stop", "Stop");
@@ -353,12 +353,14 @@ public sealed class ModelSettingsWindow: Form
 		catch(OperationCanceledException) when(operation.IsCancellationRequested) { _LabelStatus.Text = _T("stopped", "Operation cancelled."); }
 		catch(Exception ex)
 		{
+			UseWaitCursor = false;
 			_LabelStatus.Text = _T("failed", "The operation failed.");
 			ThemedMessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 		}
 		finally
 		{
 			_Operation = null;
+			UseWaitCursor = false;
 			_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = true;
 			_ButtonOK.Enabled = _ButtonTest.Enabled = true;
 			_ButtonCancel.Enabled = true;
@@ -367,15 +369,28 @@ public sealed class ModelSettingsWindow: Form
 	}
 
 
-	/// <summary>Applies the model catalog while preserving a manually entered model ID.</summary>
+	/// <summary>Replaces the model choices while preserving a manually entered model ID.</summary>
 	/// <param name="models">Available model IDs.</param>
-	private void _ShowModels(IReadOnlyList<string> models)
+	/// <param name="selectFirst">Whether to select the first choice when the field is empty.</param>
+	private void _SetModelChoices(IEnumerable<string> models, bool selectFirst = false)
 	{
 		string model = _CboModel.Text;
 		_CboModel.Items.Clear();
-		foreach(string i in models) { _CboModel.Items.Add(i); }
-		if(model.Length == 0 && models.Count > 0) { _CboModel.SelectedIndex = 0; }
-		else { _CboModel.Text = model; }
+		_CboModel.Items.AddRange(models.Select(id => new ListItem(id)
+		{
+			Detail = _Installed == null ? null :
+				_Installed.Contains(_ModelCatalog._ModelKey(id)) ? _T("installed", "Installed") : _T("download", "Download")
+		}));
+		if(selectFirst && model.Length == 0 && _CboModel.Items.Count > 0) { _CboModel.SelectedIndex = 0; }
+		else if(_CboModel.Text != model) { _CboModel.Text = model; }
+	}
+
+
+	/// <summary>Shows the models returned by the provider.</summary>
+	/// <param name="models">Available model IDs.</param>
+	private void _ShowModels(IReadOnlyList<string> models)
+	{
+		_SetModelChoices(models, selectFirst: true);
 		_LabelStatus.Text = models.Count == 0
 			? _T("empty", "Connected. The server returned an empty model list.")
 			: _T("count", "Connected. Available models: $COUNT.").Replace("$COUNT", models.Count.ToString(CultureInfo.CurrentCulture));
@@ -385,11 +400,9 @@ public sealed class ModelSettingsWindow: Form
 	/// <summary>Clears the inventory when changing providers or endpoints.</summary>
 	private void _ResetChoices()
 	{
-		string model = _CboModel.Text;
 		_Installed = null;
-		_CboModel.Items.Clear();
-		if(_Configuration.UseOllama && ModelConfiguration._IsLocalOllama(_TextEndpoint.Text.Trim())) { _CboModel.Items.AddRange(_ModelCatalog._Choices([], [])); }
-		_CboModel.Text = model;
+		_SetModelChoices(_Configuration.UseOllama && ModelConfiguration._IsLocalOllama(_TextEndpoint.Text.Trim())
+			? _ModelCatalog._Choices([], []) : []);
 	}
 
 
@@ -401,11 +414,8 @@ public sealed class ModelSettingsWindow: Form
 	{
 		string[] recommendations = await _ModelCatalog._RecommendationsAsync(connection, token);
 		token.ThrowIfCancellationRequested();
-		string model = _CboModel.Text;
 		_Installed = connection.Models.Select(_ModelCatalog._ModelKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
-		_CboModel.Items.Clear();
-		_CboModel.Items.AddRange(_ModelCatalog._Choices(connection.Models, recommendations));
-		_CboModel.Text = model;
+		_SetModelChoices(_ModelCatalog._Choices(connection.Models, recommendations));
 		_LabelStatus.Text = _T("choose", "Choose a model or enter its name. The selected model is prepared when you save Settings.");
 	}
 
@@ -417,9 +427,7 @@ public sealed class ModelSettingsWindow: Form
 	{
 		OllamaConnection? connection = await new OllamaSetup(new Uri(_Configuration.OllamaAddress)).TryConnectAsync(token);
 		if(connection != null) { await _ShowLocalAsync(connection, token); return; }
-		string model = _CboModel.Text;
 		_ResetChoices();
-		_CboModel.Text = model;
 		_LabelStatus.Text = _T("offline", "Ollama is started or installed when you save Settings.");
 	}
 
@@ -546,28 +554,6 @@ public sealed class ModelSettingsWindow: Form
 	}
 
 
-	/// <summary>Annotates list entries while keeping the editable model name free of labels.</summary>
-	/// <param name="sender">Sender.</param>
-	/// <param name="e">Drawing arguments.</param>
-	private void _CboModel_DrawItem(object? sender, DrawItemEventArgs e)
-	{
-		e.DrawBackground();
-		if(e.Index >= 0)
-		{
-			string model = (string) _CboModel.Items[e.Index]!;
-			string text = model;
-			if(_Configuration.UseOllama && _Installed != null)
-			{
-				string status = _Installed.Contains(_ModelCatalog._ModelKey(model)) ? _T("installed", "Installed") : _T("download", "Download");
-				text = model + "  —  " + status;
-			}
-			TextRenderer.DrawText(e.Graphics, text, e.Font, e.Bounds, e.ForeColor,
-								  TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-		}
-		e.DrawFocusRectangle();
-	}
-
-
 	/// <summary>Switches the active draft.</summary>
 	/// <param name="sender">Sender.</param>
 	/// <param name="e">Event arguments.</param>
@@ -608,9 +594,7 @@ public sealed class ModelSettingsWindow: Form
 	private void _TextKey_TextChanged(object? sender, EventArgs e)
 	{
 		if(_Loading || _Configuration.Provider != ModelProvider.OPENAI_COMPATIBLE) { return; }
-		string model = _CboModel.Text;
-		_CboModel.Items.Clear();
-		_CboModel.Text = model;
+		_SetModelChoices([]);
 		_UpdateCredentials();
 	}
 
@@ -654,6 +638,7 @@ public sealed class ModelSettingsWindow: Form
 			}
 			catch(_ModelRequestException ex)
 			{
+				UseWaitCursor = false;
 				_LabelStatus.Text = _T("failed", "The operation failed.");
 				ThemedMessageBox.Show(this, _BadRequestMessage(ex), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}

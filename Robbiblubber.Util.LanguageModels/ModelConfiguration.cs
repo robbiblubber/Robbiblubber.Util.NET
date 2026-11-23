@@ -411,10 +411,25 @@ public sealed class ModelConfiguration
 	/// <summary>Sends a fixed test message to the selected model.</summary>
 	/// <param name="cancellationToken">Cancellation token.</param>
 	/// <returns>Returns true if the response contains assistant text, false for a completion without text.</returns>
-	public Task<bool> TestAsync(CancellationToken cancellationToken = default)
+	public async Task<bool> TestAsync(CancellationToken cancellationToken = default)
 	{
-		return Provider == ModelProvider.GITHUB_COPILOT ? _Copilot._TestAsync(CopilotModel, cancellationToken) :
-														 _ModelTest._RunAsync(this, cancellationToken);
+		if(Provider != ModelProvider.GITHUB_COPILOT) { return await _ModelTest._RunAsync(this, cancellationToken).ConfigureAwait(false); }
+
+		string? text = await _Copilot._CompleteAsync(CopilotModel, "Reply with the single word OK.", TimeSpan.FromSeconds(60),
+												   cancellationToken).ConfigureAwait(false);
+		return !string.IsNullOrWhiteSpace(text);
+	}
+
+
+	/// <summary>Sends one text prompt to GitHub Copilot using the selected model and the current user's sign-in.</summary>
+	/// <param name="prompt">Prompt to send.</param>
+	/// <param name="cancellationToken">Cancellation token.</param>
+	/// <returns>Returns the assistant's text, or NULL if no text was returned.</returns>
+	public Task<string?> CompleteWithCopilotAsync(string prompt, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(prompt);
+		if(Provider != ModelProvider.GITHUB_COPILOT) { throw new InvalidOperationException("Select GitHub Copilot as the model provider."); }
+		return _Copilot._CompleteAsync(CopilotModel, prompt, TimeSpan.FromMinutes(5), cancellationToken);
 	}
 
 

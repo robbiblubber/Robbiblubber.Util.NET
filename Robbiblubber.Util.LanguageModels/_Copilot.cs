@@ -137,15 +137,17 @@ internal static class _Copilot
 	}
 
 
-	/// <summary>Sends a fixed message to the selected Copilot model.</summary>
+	/// <summary>Sends a message to the selected Copilot model in a text-only session.</summary>
 	/// <param name="model">Selected Copilot model ID.</param>
+	/// <param name="prompt">Text to send to the model.</param>
+	/// <param name="duration">Time allowed to finish the request.</param>
 	/// <param name="token">Cancellation token.</param>
-	/// <returns>Returns true if Copilot supplied text.</returns>
-	internal static async Task<bool> _TestAsync(string model, CancellationToken token)
+	/// <returns>Returns the assistant's text, or NULL if no text was returned.</returns>
+	internal static async Task<string?> _CompleteAsync(string model, string prompt, TimeSpan duration, CancellationToken token)
 	{
 		if(string.IsNullOrWhiteSpace(model)) { throw new InvalidOperationException("A model name is required."); }
 		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
-		timeout.CancelAfter(TimeSpan.FromSeconds(60));
+		timeout.CancelAfter(duration);
 		await using CopilotClient client = _CreateClient();
 		await client.StartAsync(timeout.Token).ConfigureAwait(false);
 		if(!(await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false)).IsAuthenticated)
@@ -155,10 +157,10 @@ internal static class _Copilot
 		await using CopilotSession session = await client.CreateSessionAsync(_Session(model), timeout.Token).ConfigureAwait(false);
 		string? error = null;
 		using IDisposable subscription = session.On<SessionErrorEvent>(e => error = e.Data.Message);
-		AssistantMessageEvent? answer = await session.SendAndWaitAsync("Reply with the single word OK.", cancellationToken: timeout.Token)
+		AssistantMessageEvent? answer = await session.SendAndWaitAsync(prompt, duration, cancellationToken: timeout.Token)
 													 .ConfigureAwait(false);
 		if(!string.IsNullOrWhiteSpace(error)) { throw new InvalidOperationException(error); }
-		return !string.IsNullOrWhiteSpace(answer?.Data.Content);
+		return answer?.Data.Content;
 	}
 
 
