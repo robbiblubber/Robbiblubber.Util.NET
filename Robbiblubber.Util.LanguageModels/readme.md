@@ -34,6 +34,56 @@ lists its installed models and its administrator installs additional models.
 For an OpenAI-compatible provider, the dropdown requests its catalog. A known
 model ID can also be entered directly in the dialog.
 
+## Chat
+
+**`CreateChatClient()`** on the status or on a loaded configuration returns a
+caller-owned `IChatClient` from `Microsoft.Extensions.AI` for all three
+providers. Use `GetStreamingResponseAsync` to show an answer while it is
+generated, or `GetResponseAsync` for the complete answer. Pass the whole
+conversation with each request and put system instructions in
+`ChatOptions.Instructions`.
+
+Tools in `ChatOptions.Tools` that are `AIFunction` instances, for example
+from `AIFunctionFactory.Create`, are invoked automatically while the answer
+is generated. The updates report each call as a `FunctionCallContent` with
+`InformationalOnly` set, followed by a `FunctionResultContent`. A tool that
+must ask the user before it runs does so inside its function. With Ollama
+or an OpenAI-compatible API, a tool that is only a declaration ends the
+response with `ChatFinishReason.ToolCalls` and leaves the call to the
+application. The model needs to support tool calling.
+
+For a single request using the model selected in settings:
+
+```csharp
+using Microsoft.Extensions.AI;
+using Robbiblubber.Util.LanguageModels;
+
+static async Task<string> TranslateAsync(ModelConfiguration model, string paragraph,
+                                         CancellationToken cancellationToken)
+{
+    using IChatClient client = model.CreateChatClient();
+    ChatOptions options = new() { Instructions = "Translate the paragraph into idiomatic German." };
+    ChatMessage[] messages = [new ChatMessage(ChatRole.User, paragraph)];
+    ChatResponse response = await client.GetResponseAsync(messages, options, cancellationToken);
+    return response.Text;
+}
+```
+
+For a batch of independent paragraphs, reuse the client and pass a fresh
+message list for each request. For interactive chat, keep the history.
+
+With GitHub Copilot, end the message list with a user message. A Copilot
+session keeps the conversation. Continuing
+the same conversation sends only the new user message; any other history
+starts a new session that receives the earlier messages as a transcript.
+A model override in `ChatOptions.ModelId` takes effect when the adapter creates
+a session. To switch models during a continuing conversation, create a new
+client for the selected model and pass the conversation history. The HTTP
+adapter reads `ModelId` on each request.
+
+All tools must be `AIFunction` instances, and the runtime's built-in tools
+remain unavailable. Dispose the client to stop the Copilot runtime.
+
 ## GitHub Copilot
 
 The Copilot profile uses **`ModelApiType.GITHUB_COPILOT`** and has no HTTP base

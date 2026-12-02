@@ -1,7 +1,9 @@
-namespace Robbiblubber.Util.LanguageModels;
+﻿namespace Robbiblubber.Util.LanguageModels;
 
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
+
+using Microsoft.Extensions.AI;
 
 using Robbiblubber.Util.LocalOllama;
 
@@ -386,7 +388,7 @@ public sealed class ModelConfiguration
 		if(Provider == ModelProvider.GITHUB_COPILOT)
 		{
 			return new(enabled, model == null ? ModelConfigurationIssue.MISSING_MODEL : ModelConfigurationIssue.NONE,
-					   model: model, apiType: ApiType);
+					   model: model, configuration: model == null ? null : _Copy(), apiType: ApiType);
 		}
 		Uri address;
 		try { address = _EffectiveBaseAddress(); }
@@ -444,5 +446,25 @@ public sealed class ModelConfiguration
 		HttpClient client = _CreateClient(_EffectiveBaseAddress());
 		client.DefaultRequestHeaders.Authorization = authorization;
 		return client;
+	}
+
+
+	/// <summary>Creates a chat client for the active profile.</summary>
+	/// <returns>Returns a caller-owned chat client that streams responses and invokes <see cref="AIFunction"/> tools.</returns>
+	/// <remarks><para>For Ollama and OpenAI-compatible providers, the client uses the Chat Completions API with server-sent events.
+	///          Tools that are <see cref="AIFunction"/> instances are invoked automatically, and the conversation continues with their
+	///          results; a call of a tool that is only a declaration ends the response with <see cref="ChatFinishReason.ToolCalls"/>.</para>
+	///          <para>For GitHub Copilot, a Copilot session keeps the conversation and invokes the tools itself; all tools must be
+	///          <see cref="AIFunction"/> instances. The runtime's built-in tools are not available.</para>
+	///          <para>In both cases the updates report each tool call with <see cref="FunctionCallContent.InformationalOnly"/> set,
+	///          followed by its result.</para></remarks>
+	/// <exception cref="InvalidOperationException">No model is selected.</exception>
+	/// <exception cref="ArgumentException">The endpoint is invalid.</exception>
+	public IChatClient CreateChatClient()
+	{
+		if(!Enum.IsDefined(Provider)) { throw new InvalidOperationException("Select a supported model provider."); }
+		if(string.IsNullOrWhiteSpace(Model)) { throw new InvalidOperationException("A model name is required."); }
+		if(Provider == ModelProvider.GITHUB_COPILOT) { return new _CopilotChatClient(CopilotModel); }
+		return new _OpenAiChatClient(this);
 	}
 }

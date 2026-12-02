@@ -1,7 +1,9 @@
-namespace Robbiblubber.Util.LanguageModels;
+﻿namespace Robbiblubber.Util.LanguageModels;
 
 using GitHub.Copilot;
 using GitHub.Copilot.Rpc;
+
+using Microsoft.Extensions.AI;
 
 
 
@@ -113,6 +115,40 @@ internal static class _Copilot
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// internal static methods                                                                                          //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Creates a client that uses the current user's Copilot sign-in.</summary>
+	/// <returns>Returns a caller-owned Copilot client.</returns>
+	internal static CopilotClient _NewClient()
+	{
+		return _CreateClient();
+	}
+
+
+#pragma warning disable GHCP001
+	/// <summary>Creates the session options for a chat.</summary>
+	/// <param name="model">Model ID.</param>
+	/// <param name="instructions">System instructions that replace the runtime's own, NULL to keep them.</param>
+	/// <param name="tools">Tools the model may call; the session invokes them and allows nothing else.</param>
+	/// <returns>Returns the session options.</returns>
+	internal static SessionConfig _ChatSession(string model, string? instructions, IReadOnlyList<AIFunction> tools)
+	{
+		HashSet<string> names = tools.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+		SessionConfig rval = _Session(model);
+
+		rval.Streaming = true;
+		if(instructions is not null) { rval.SystemMessage = new SystemMessageConfig { Mode = SystemMessageMode.Replace, Content = instructions }; }
+		if(tools.Count > 0)
+		{
+			rval.Tools = [.. tools];
+			rval.AvailableTools = [.. names];
+		}
+		rval.OnPermissionRequest = (m, _) => Task.FromResult<PermissionDecision>(((m is PermissionRequestCustomTool t) && names.Contains(t.ToolName ?? string.Empty))
+			? new PermissionDecisionApproveOnce()
+			: new PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser());
+		return rval;
+	}
+#pragma warning restore GHCP001
+
 
 	/// <summary>Uses the existing Copilot account or signs in and lists its available models.</summary>
 	/// <param name="openBrowser">Optional browser launcher. Null to check an existing sign-in only.</param>

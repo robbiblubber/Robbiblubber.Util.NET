@@ -21,7 +21,11 @@ agreement.
 ## Connecting to Ollama
 
 **`OllamaSetup`** uses `http://127.0.0.1:11434/` by default. To use a
-different local port, pass the HTTP server root to the constructor.
+different local port, pass a loopback HTTP origin such as
+`http://localhost:11435/` to the constructor. Supply the root path with no
+credentials, query or fragment. The connection supplies the appropriate
+base address for native requests or the OpenAI-compatible API. To configure
+a remote Ollama server in an application, use the Language Models library.
 
 - Use `TryConnectAsync()` to check whether Ollama is available. It returns
   an `OllamaConnection` on success or `null` if the connection is refused.

@@ -1,4 +1,6 @@
-namespace Robbiblubber.Util.LanguageModels;
+﻿namespace Robbiblubber.Util.LanguageModels;
+
+using Microsoft.Extensions.AI;
 
 
 
@@ -83,5 +85,15 @@ public sealed class ModelConfigurationStatus
 		}
 		if(!Enabled || _Configuration == null) { throw new InvalidOperationException("AI must be enabled and configured."); }
 		return _Configuration.CreateHttpClient();
+	}
+
+
+	/// <summary>Creates a caller-owned chat client for the configured model.</summary>
+	/// <returns>Returns a chat client; see <see cref="ModelConfiguration.CreateChatClient"/>.</returns>
+	/// <exception cref="InvalidOperationException">AI is disabled or incomplete.</exception>
+	public IChatClient CreateChatClient()
+	{
+		if(!Enabled || (!IsConfigured) || _Configuration == null) { throw new InvalidOperationException("AI must be enabled and configured."); }
+		return _Configuration.CreateChatClient();
 	}
 }

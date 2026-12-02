@@ -16,7 +16,14 @@ Copilot. **Test Model** sends a short test message through the chosen provider.
 Select **GitHub Copilot** to list the models available to the current
 Copilot account. **Sign in with GitHub…** opens the GitHub.com sign-in in
 the default browser when needed. The browser sign-in applies to the current
-user's Copilot runtime as soon as authorization completes.
+user's Copilot runtime as soon as authorization completes. Choose a specific
+model ID to use the same model for subsequent runs. If the account offers
+`auto`, selecting it delegates model selection to Copilot.
+
+**Test Model** uses the current dialog values, so you can test a different
+model before accepting it. A successful test means the provider returned
+assistant text. To compare translation quality, run the same source passage
+through the models with the same target language and instructions.
 
 ## Passwords and settings
 
