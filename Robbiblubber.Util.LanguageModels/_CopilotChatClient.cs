@@ -15,8 +15,9 @@ using Microsoft.Extensions.AI;
 ///          start with the messages already sent and the answers received), only the new user messages are sent. Otherwise a new
 ///          session is started, and earlier messages are passed to it as a transcript.</para>
 ///          <para>The session invokes the tools itself; they must be <see cref="AIFunction"/> instances. The runtime's built-in
-///          tools are not available. The updates report each call (<see cref="FunctionCallContent.InformationalOnly"/> is set)
-///          and its completion.</para>
+///          tools are not available. A continued session calls the tools of the current request, even if they are other instances
+///          than the ones the session was started with. The updates report each call
+///          (<see cref="FunctionCallContent.InformationalOnly"/> is set) and its completion.</para>
 ///          <para>One response is processed at a time; further requests wait.</para></remarks>
 internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 {
@@ -50,6 +51,10 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 
 	/// <summary>Conversation the current session knows, as returned by <see cref="_GetTranscript"/>.</summary>
 	private List<(ChatRole Role, string Text)> _Known = [];
+
+
+	/// <summary>Tools of the current request by name; the tools registered in the session call these.</summary>
+	private Dictionary<string, AIFunction> _Tools = new(StringComparer.Ordinal);
 
 
 	/// <summary>Determines if the client has been disposed.</summary>
@@ -224,7 +229,7 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 		string? instructions = string.Join("\n\n", new[] { options?.Instructions }.Concat(list.Where(m => m.Role == ChatRole.System).Select(m => m.Text))
 																				.Where(m => !string.IsNullOrWhiteSpace(m)));
 		if(instructions.Length == 0) { instructions = null; }
-		string key = (instructions ?? string.Empty) + "\0" + string.Join("\0", tools.Select(m => m.Name));
+		string key = (instructions ?? string.Empty) + "\0" + string.Join("\0", tools.Select(m => m.Name + "\0" + m.JsonSchema.GetRawText()));
 		List<(ChatRole Role, string Text)> transcript = _GetTranscript(list);
 		if((transcript.Count == 0) || (transcript[^1].Role != ChatRole.User)) { throw new ArgumentException("The conversation must end with a user message.", nameof(messages)); }
 
@@ -232,13 +237,15 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 		try
 		{
 			CopilotClient client = await _GetClientAsync(cancellationToken).ConfigureAwait(false);
+			_Tools = tools.ToDictionary(m => m.Name, StringComparer.Ordinal);
 
 			List<string>? continuation = ((_Session is not null) && (_SessionKey == key)) ? _GetContinuation(_Known, transcript) : null;
 			string prompt;
 			if(continuation is null)
 			{
 				await _CloseSessionAsync().ConfigureAwait(false);
-				_Session = await client.CreateSessionAsync(_Copilot._ChatSession((string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId), instructions, tools),
+				_Session = await client.CreateSessionAsync(_Copilot._ChatSession((string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId), instructions,
+																					 tools.Select(m => (AIFunction) new _Tool(this, m)).ToArray()),
 														   cancellationToken).ConfigureAwait(false);
 				_SessionKey = key;
 				prompt = _GetStartPrompt(transcript);
@@ -352,5 +359,50 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 		if(_Disposed) { return; }
 		_Disposed = true;
 		_ = Task.Run(_ReleaseAsync);
+	}
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// [class] _Tool                                                                                                    //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>This class implements a tool registered in a session; it calls the tool of the same name of the current request.</summary>
+	/// <remarks>Callers create new tool instances for each request and may dispose the old ones, while the session lives on.</remarks>
+	private sealed class _Tool: DelegatingAIFunction
+	{
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// private members                                                                                              //
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		/// <summary>Chat client.</summary>
+		private readonly _CopilotChatClient _Owner;
+
+
+
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// constructors                                                                                                 //
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		/// <summary>Creates a new instance of this class.</summary>
+		/// <param name="owner">Chat client.</param>
+		/// <param name="function">Tool of the request that starts the session; it provides name, description and schema.</param>
+		internal _Tool(_CopilotChatClient owner, AIFunction function): base(function)
+		{
+			_Owner = owner;
+		}
+
+
+
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+		// [override] DelegatingAIFunction                                                                              //
+		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+		/// <inheritdoc/>
+		protected override ValueTask<object?> InvokeCoreAsync(AIFunctionArguments arguments, CancellationToken cancellationToken)
+		{
+			if(!_Owner._Tools.TryGetValue(Name, out AIFunction? current)) { throw new InvalidOperationException($"The tool {Name} is not available."); }
+			return current.InvokeAsync(arguments, cancellationToken);
+		}
 	}
 }
