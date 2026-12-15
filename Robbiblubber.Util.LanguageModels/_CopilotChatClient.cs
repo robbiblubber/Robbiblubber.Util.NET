@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Channels;
 
-using GitHub.Copilot;
+using Microsoft.Copilot;
 
 using Microsoft.Extensions.AI;
 

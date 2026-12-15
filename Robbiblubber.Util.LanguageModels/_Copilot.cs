@@ -1,7 +1,7 @@
 ﻿namespace Robbiblubber.Util.LanguageModels;
 
-using GitHub.Copilot;
-using GitHub.Copilot.Rpc;
+using Microsoft.Copilot;
+using Microsoft.Copilot.Rpc;
 
 using Microsoft.Extensions.AI;
 
@@ -27,33 +27,36 @@ internal static class _Copilot
 		environment.Remove("GH_TOKEN");
 		environment.Remove("GITHUB_TOKEN");
 
-		return new(new CopilotClientOptions { Connection = RuntimeConnection.ForStdio(), Environment = environment });
+		return new(new CopilotClientOptions { Mode = CopilotClientMode.CodingAgent, Runtime = RuntimeConnection.ForSpawnedStdio(environment: environment) });
 	}
 
 
-	// Permission denials and browser sign-in use typed RPC APIs from the pinned SDK.
-#pragma warning disable GHCP001
-	/// <summary>Creates a session for sign-in or a fixed text-only model test.</summary>
-	/// <param name="model">Model ID for the test, or null for sign-in.</param>
+	// Permission decisions and the browser sign-in use typed RPC APIs that the SDK marks as experimental.
+#pragma warning disable MCPSDK001
+	/// <summary>Creates the options for a text-only session.</summary>
+	/// <param name="model">Model ID.</param>
 	/// <returns>Returns the session options.</returns>
-	private static SessionConfig _Session(string? model)
+	private static CreateSessionOptions _Session(string? model)
 	{
 		return new()
 		{
 			Model = model,
 			WorkingDirectory = AppContext.BaseDirectory,
-			AvailableTools = [],
-			IncludedBuiltInAgents = [],
 			EnableConfigDiscovery = false,
-			EnableFileHooks = false,
-			EnableHostGitOperations = false,
-			EnableSkills = false,
-			EnableSessionStore = false,
-			EnableSessionTelemetry = false,
-			SkipCustomInstructions = true,
-			Memory = new() { Enabled = false },
-			InfiniteSessions = new() { Enabled = false },
-			OnPermissionRequest = (_, _) => Task.FromResult<PermissionDecision>(new PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser())
+			Tools = new() { AvailableTools = [] },
+			Agents = new() { IncludedBuiltInAgents = [] },
+			Hooks = new() { EnableRepositoryHooks = false, EnableHostHooks = false },
+			Git = new() { EnableHostGitOperations = false },
+			Skills = new() { Enabled = false },
+			Instructions = new() { SkipCustomInstructions = true },
+			GitHub = new() { TelemetryEnabled = false },
+			State = new()
+			{
+				EnableCrossSessionStore = false,
+				Memory = new() { Enabled = false },
+				InfiniteSessions = new() { Enabled = false }
+			},
+			Permissions = new() { OnRequest = (_, _) => Task.FromResult<PermissionDecision>(new PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser()) }
 		};
 	}
 
@@ -63,39 +66,38 @@ internal static class _Copilot
 	/// <param name="openBrowser">Opens the authorization page.</param>
 	/// <param name="token">Cancellation token.</param>
 	/// <returns>Returns a task that completes after sign-in.</returns>
+	/// <remarks>The runtime saves the account without selecting it; a client started afterwards picks it up.</remarks>
 	private static async Task _SignInAsync(CopilotClient client, Action<Uri> openBrowser, CancellationToken token)
 	{
-		await using CopilotSession session = await client.CreateSessionAsync(_Session(null), token).ConfigureAwait(false);
-		AccountsLoginApi login = session.Rpc.Accounts.Login;
-		AuthLoginBegun flow = await login.BeginAsync(LoginProviderKind.GitHubDotCom, token).ConfigureAwait(false);
+		ServerAccountAuthenticateApi authenticate = client.Rpc.Account.Authenticate;
+		AccountAuthenticateFlow flow = await authenticate.BeginAsync(new AccountAuthenticateBeginRequestGitHub { Method = AuthenticateMethod.Web }, token)
+														 .ConfigureAwait(false);
 		bool completed = false;
 		try
 		{
-			AuthLoginStep step = flow.Step;
 			while(true)
 			{
 				token.ThrowIfCancellationRequested();
+				AccountAuthenticateStep step = await authenticate.AdvanceAsync(flow.FlowId, cancellationToken: token).ConfigureAwait(false);
 				switch(step)
 				{
-					case AuthLoginStepOpenUrl page when Uri.TryCreate(page.Url, UriKind.Absolute, out Uri? address) &&
-														 address.Scheme == Uri.UriSchemeHttps && address.Host == "github.com" &&
-														 address.UserInfo.Length == 0:
+					case AccountAuthenticateStepOpenUrl page when Uri.TryCreate(page.Url, UriKind.Absolute, out Uri? address) &&
+																  address.Scheme == Uri.UriSchemeHttps && address.Host == "github.com" &&
+																  address.UserInfo.Length == 0:
 						openBrowser(address);
 						break;
-					case AuthLoginStepAwaiting:
-					case AuthLoginStepNeedsInteraction:
-						break;
-					case AuthLoginStepCompleted result when result.Result.Status == AuthLoginResultStatus.Completed:
+					case AccountAuthenticateStepCompleted:
 						completed = true;
 						return;
-					case AuthLoginStepCompleted result when result.Result.Status == AuthLoginResultStatus.NeedsPlaintextConsent:
+					case AccountAuthenticateStepPlaintextConsentRequired:
 						throw new InvalidOperationException("Copilot could not store the sign-in securely. Check your system credential store.");
-					case AuthLoginStepError error:
+					case AccountAuthenticateStepFailed error when (error.Reason == AccountAuthenticateFailure.Cancelled):
+						throw new OperationCanceledException(error.Message);
+					case AccountAuthenticateStepFailed error:
 						throw new InvalidOperationException(error.Message);
 					default:
 						throw new InvalidOperationException("GitHub Copilot could not finish the browser sign-in.");
 				}
-				step = await login.AdvanceAsync(flow.FlowId, cancellationToken: token).ConfigureAwait(false);
 			}
 		}
 		finally
@@ -103,12 +105,12 @@ internal static class _Copilot
 			if(!completed)
 			{
 				using CancellationTokenSource cleanup = new(TimeSpan.FromSeconds(3));
-				try { await login.CancelAsync(flow.FlowId, cleanup.Token).ConfigureAwait(false); }
+				try { await authenticate.CancelAsync(flow.FlowId, cleanup.Token).ConfigureAwait(false); }
 				catch(Exception ex) when(ex is RemoteRpcException or IOException or OperationCanceledException or InvalidOperationException) { }
 			}
 		}
 	}
-#pragma warning restore GHCP001
+#pragma warning restore MCPSDK001
 
 
 
@@ -124,30 +126,30 @@ internal static class _Copilot
 	}
 
 
-#pragma warning disable GHCP001
+#pragma warning disable MCPSDK001
 	/// <summary>Creates the session options for a chat.</summary>
 	/// <param name="model">Model ID.</param>
 	/// <param name="instructions">System instructions that replace the runtime's own, NULL to keep them.</param>
 	/// <param name="tools">Tools the model may call; the session invokes them and allows nothing else.</param>
 	/// <returns>Returns the session options.</returns>
-	internal static SessionConfig _ChatSession(string model, string? instructions, IReadOnlyList<AIFunction> tools)
+	internal static CreateSessionOptions _ChatSession(string model, string? instructions, IReadOnlyList<AIFunction> tools)
 	{
 		HashSet<string> names = tools.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
-		SessionConfig rval = _Session(model);
+		CreateSessionOptions rval = _Session(model);
 
-		rval.Streaming = true;
+		rval.Events.Streaming = true;
 		if(instructions is not null) { rval.SystemMessage = new SystemMessageConfig { Mode = SystemMessageMode.Replace, Content = instructions }; }
 		if(tools.Count > 0)
 		{
-			rval.Tools = [.. tools];
-			rval.AvailableTools = [.. names];
+			rval.Tools.Definitions = [.. tools];
+			rval.Tools.AvailableTools = [.. names];
 		}
-		rval.OnPermissionRequest = (m, _) => Task.FromResult<PermissionDecision>(((m is PermissionRequestCustomTool t) && names.Contains(t.ToolName ?? string.Empty))
+		rval.Permissions.OnRequest = (m, _) => Task.FromResult<PermissionDecision>(((m is PermissionRequestCustomTool t) && names.Contains(t.ToolName ?? string.Empty))
 			? new PermissionDecisionApproveOnce()
 			: new PermissionDecisionDeniedNoApprovalRuleAndCouldNotRequestFromUser());
 		return rval;
 	}
-#pragma warning restore GHCP001
+#pragma warning restore MCPSDK001
 
 
 	/// <summary>Uses the existing Copilot account or signs in and lists its available models.</summary>
@@ -156,19 +158,23 @@ internal static class _Copilot
 	/// <returns>Returns the signed-in account and model IDs, or null if sign-in is required.</returns>
 	internal static async Task<(string _Login, string[] _Models)?> _ConnectAsync(Action<Uri>? openBrowser, CancellationToken token)
 	{
+		if(openBrowser != null)
+		{
+			using CancellationTokenSource signIn = CancellationTokenSource.CreateLinkedTokenSource(token);
+			signIn.CancelAfter(TimeSpan.FromMinutes(5));
+			await using CopilotClient login = _CreateClient();
+			await login.StartAsync(signIn.Token).ConfigureAwait(false);
+			await _SignInAsync(login, openBrowser, signIn.Token).ConfigureAwait(false);
+		}
+
+		// A new runtime is started after sign-in, because the running one does not select the saved account.
 		await using CopilotClient client = _CreateClient();
 		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
 		timeout.CancelAfter(TimeSpan.FromSeconds(20));
 		await client.StartAsync(timeout.Token).ConfigureAwait(false);
-		if(openBrowser != null)
-		{
-			timeout.CancelAfter(TimeSpan.FromMinutes(5));
-			await _SignInAsync(client, openBrowser, timeout.Token).ConfigureAwait(false);
-			timeout.CancelAfter(TimeSpan.FromSeconds(20));
-		}
 		GetAuthStatusResponse account = await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false);
 		if(!account.IsAuthenticated) { return null; }
-		IList<ModelInfo> models = await client.ListModelsAsync(timeout.Token).ConfigureAwait(false);
+		IList<Model> models = await client.ListModelsAsync(timeout.Token).ConfigureAwait(false);
 		return (account.Login ?? string.Empty, models.Select(model => model.Id).Distinct(StringComparer.Ordinal).ToArray());
 	}
 
@@ -193,7 +199,7 @@ internal static class _Copilot
 		await using CopilotSession session = await client.CreateSessionAsync(_Session(model), timeout.Token).ConfigureAwait(false);
 		string? error = null;
 		using IDisposable subscription = session.On<SessionErrorEvent>(e => error = e.Data.Message);
-		AssistantMessageEvent? answer = await session.SendAndWaitAsync(prompt, duration, cancellationToken: timeout.Token)
+		AssistantMessageEvent? answer = await session.SendAndWaitAsync(new MessageOptions { Prompt = prompt }, duration, cancellationToken: timeout.Token)
 													 .ConfigureAwait(false);
 		if(!string.IsNullOrWhiteSpace(error)) { throw new InvalidOperationException(error); }
 		return answer?.Data.Content;

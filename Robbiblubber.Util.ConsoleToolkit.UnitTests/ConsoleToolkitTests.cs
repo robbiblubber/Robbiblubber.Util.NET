@@ -134,7 +134,7 @@ public class ConsoleToolkitTests
         spinner.Start();
         await spinner.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
         spinner.Release.TrySetResult(true);
-        InvalidOperationException? error = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        InvalidOperationException? error = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
         {
             await spinner.StopAsync().WaitAsync(TimeSpan.FromSeconds(5));
         });

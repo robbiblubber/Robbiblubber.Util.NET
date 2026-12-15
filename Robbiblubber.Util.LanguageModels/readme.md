@@ -52,35 +52,9 @@ or an OpenAI-compatible API, a tool that is only a declaration ends the
 response with `ChatFinishReason.ToolCalls` and leaves the call to the
 application. The model needs to support tool calling.
 
-For a single request using the model selected in settings:
-
-```csharp
-using Microsoft.Extensions.AI;
-using Robbiblubber.Util.LanguageModels;
-
-static async Task<string> TranslateAsync(ModelConfiguration model, string paragraph,
-                                         CancellationToken cancellationToken)
-{
-    using IChatClient client = model.CreateChatClient();
-    ChatOptions options = new() { Instructions = "Translate the paragraph into idiomatic German." };
-    ChatMessage[] messages = [new ChatMessage(ChatRole.User, paragraph)];
-    ChatResponse response = await client.GetResponseAsync(messages, options, cancellationToken);
-    return response.Text;
-}
-```
-
-For a batch of independent paragraphs, reuse the client and pass a fresh
-message list for each request. For interactive chat, keep the history.
-
-With GitHub Copilot, end the message list with a user message. A Copilot
-session keeps the conversation. Continuing
+With GitHub Copilot, a Copilot session keeps the conversation. Continuing
 the same conversation sends only the new user message; any other history
 starts a new session that receives the earlier messages as a transcript.
-A model override in `ChatOptions.ModelId` takes effect when the adapter creates
-a session. To switch models during a continuing conversation, create a new
-client for the selected model and pass the conversation history. The HTTP
-adapter reads `ModelId` on each request.
-
 All tools must be `AIFunction` instances, and the runtime's built-in tools
 remain unavailable. Dispose the client to stop the Copilot runtime.
 
@@ -94,7 +68,7 @@ prompt, or **`TestAsync`** for the fixed test message.
 Update applications that use the same shared settings before selecting Copilot
 in that file. A file with Copilot selected uses DDN format version 2.
 
-The GitHub Copilot SDK acquires its matching runtime during the build. Include
+The Copilot SDK (`Microsoft.Copilot.SDK`) acquires its matching runtime during the build. Include
 the generated `runtimes` directory in application distributions. For Windows
 publishes built on a different operating system, select a Windows runtime
 identifier such as `win-x64` or `win-arm64`.
