@@ -10,7 +10,7 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Title>robbiblubber.org SSH File System Adapter Library</Title>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <Authors>Alexander Lang</Authors>
     <Company>robbiblubber.org</Company>
     <Product>robbiblubber.org Utility Libraries</Product>
@@ -18,9 +18,9 @@
       The robbiblubber.org SSH File System Adapter Library provides SSH and SFTP file storage adapters.
     </Description>
     <Copyright>© 2026 robbiblubber.org</Copyright>
-    <PackageProjectUrl>https://bitbucket.org/robbiblubber/robbiblubber.util.filestorageadapters.net/</PackageProjectUrl>
+    <PackageProjectUrl>https://robbiblubber.org/en/projects/util/</PackageProjectUrl>
     <PackageIcon>nuget_robbiblubber.png</PackageIcon>
-    <RepositoryUrl>https://bitbucket.org/robbiblubber/robbiblubber.util.filestorageadapters.net/</RepositoryUrl>
+    <RepositoryUrl>https://github.com/robbiblubber/Robbiblubber.Util.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>file-storage; filesystem; storage-adapter; ssh; sftp; file-transfer</PackageTags>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
