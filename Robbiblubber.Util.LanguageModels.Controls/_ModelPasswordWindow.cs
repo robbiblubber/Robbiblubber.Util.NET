@@ -1,13 +1,15 @@
 namespace Robbiblubber.Util.LanguageModels.Controls;
 
-using System.Security.Cryptography;
-
 using Robbiblubber.Spellbook.Controls;
 using Robbiblubber.Spellbook.Controls.Themes;
+
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
 
 
 
 /// <summary>Sets or verifies a model configuration password using the rqoon dialog pattern.</summary>
+[SupportedOSPlatform("windows")]
 internal sealed class _ModelPasswordWindow: Form
 {
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

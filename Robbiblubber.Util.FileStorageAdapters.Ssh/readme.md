@@ -1,17 +1,44 @@
-# robbiblubber.org SSH File Storage Adapter Library
+# SSH File Storage Adapter Library
 
-The robbiblubber.org SSH File Storage Adapter Library provides two independent implementations for
-`Robbiblubber.Util.FileStorageAdapters`:
+File storage adapters for remote POSIX file systems over SSH and for SFTP
+servers for .NET 10.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.FileStorageAdapters.Ssh)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.FileStorageAdapters.Ssh)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.Ssh/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.FileStorageAdapters.Ssh
+```
+
+```csharp
+using Robbiblubber.Util.FileStorageAdapters;
+using Robbiblubber.Util.FileStorageAdapters.Ssh;
+
+using SftpAdapter adapter = new("server.example.org", 22, "alex", "password");
+IDirectory directory = adapter.OpenDirectory("/srv/data");
+
+IFile source = await directory.GetFileAsync("input/report.txt");
+await using Stream content = await source.ReadAsync();
+```
+
+**Contents:** [Remote System Requirements](#remote-system-requirements) · [Opening a Directory](#opening-a-directory) · [Authentication and Host Keys](#authentication-and-host-keys) · [Supported Operations](#supported-operations) · [Persisted Attachment Configurations](#persisted-attachment-configurations) · [Example](#example) · [Concurrent access and buffered reads](#concurrent-access-and-buffered-reads) · [Conflict guarantees](#conflict-guarantees) · [Related packages](#related-packages)
+
+
+## Overview
+
+The robbiblubber.org SSH File Storage Adapter Library provides two independent
+implementations for `Robbiblubber.Util.FileStorageAdapters`:
 
 - `SshAdapter` exposes a remote POSIX file system by executing commands over an SSH connection.
 - `SftpAdapter` accesses files through the SSH File Transfer Protocol and does not require a remote shell.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
-
-The library is provided under the MIT license and may be used under the
-conditions of that license agreement.
-
 
 ## Remote System Requirements
 
@@ -158,3 +185,28 @@ remaining conflict-handling work and validation status.
 ## Conflict guarantees
 
 SSH uploads now stage data beside the destination, verify the expected byte length and publish through GNU ln -T (create-only) or mv -fT (overwrite). This requires GNU mktemp, chmod, wc, ln and mv; create-only requires hard links. Non-seekable input is buffered locally first. SSH temporary files use short names in the destination directory. SSH overwrite preserves existing Unix mode bits, but does not copy ownership or ACLs. SFTP create-only uses FileMode.CreateNew. SFTP overwrite uploads to a temporary file in the destination directory, closes it and publishes it using the server's POSIX rename extension. Unsupported servers reject overwrite uploads without deleting the destination. Cleanup after a failure is best effort. SFTP replacement does not copy ownership, permissions or ACLs.
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters (this library) |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.Ssh/license.txt)
+

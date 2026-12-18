@@ -1,11 +1,50 @@
-# robbiblubber.org Language Models Library
+# Language Models Library
+
+Language model configuration, client creation and model testing for Ollama,
+OpenAI-compatible APIs and GitHub Copilot, for .NET 10. No platform-dependent
+code.
+
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+Add a project reference:
+
+```
+dotnet add reference ..\Robbiblubber.Util.LanguageModels\Robbiblubber.Util.LanguageModels.csproj
+```
+
+```csharp
+using Microsoft.Extensions.AI;
+using Robbiblubber.Util.LanguageModels;
+
+ModelConfigurationStatus status = ModelConfigurationFile.GetStatus("settings.dat", shared: true, enabled: true);
+
+if(status.Enabled && status.IsConfigured)
+{
+	using IChatClient chat = status.CreateChatClient();
+	ChatResponse response = await chat.GetResponseAsync("Say hello.");
+
+	Console.WriteLine(response.Text);
+}
+```
+
+**Contents:** [Connecting an application](#connecting-an-application) · [Chat](#chat) · [GitHub Copilot](#github-copilot) · [Loading and saving](#loading-and-saving) · [Related libraries](#related-libraries)
+
+
+## Overview
 
 The robbiblubber.org Language Models Library provides model configuration,
-client creation and model testing for .NET 8 and .NET 10. It supports
-Ollama, OpenAI-compatible APIs and GitHub Copilot. The Windows Forms dialogs
-are provided by [Language Models Controls](../Robbiblubber.Util.LanguageModels.Controls/readme.md).
-
-The repository can be found at [Robbiblubber.Util.NET](https://github.com/robbiblubber/Robbiblubber.Util.NET).
+client creation and model testing. It supports Ollama, OpenAI-compatible APIs
+and GitHub Copilot. The dialogs are provided by [Language Models
+Controls](../Robbiblubber.Util.LanguageModels.Controls/readme.md) for Windows
+Forms and [Language Models Controls for
+Eto.Forms](../Robbiblubber.Util.LanguageModels.Controls.Eto/readme.md).
 
 ## Connecting an application
 
@@ -88,3 +127,28 @@ with Windows DPAPI for the current user. After moving a file to another Windows
 account, enter the API key again. Outside Windows, a file password is required
 to save a configuration containing an API key. Password-protected files from
 previous versions remain readable.
+
+
+## Related libraries
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing (this library) |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+MIT
+

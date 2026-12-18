@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Robbiblubber.Spellbook.NET/">
     <Project Path="../Robbiblubber.Spellbook.NET/Robbiblubber.Spellbook.Controls/Robbiblubber.Spellbook.Controls.csproj" />
+    <Project Path="../Robbiblubber.Spellbook.NET/Robbiblubber.Spellbook.Controls.Eto/Robbiblubber.Spellbook.Controls.Eto.csproj" />
     <Project Path="../Robbiblubber.Spellbook.NET/Robbiblubber.Spellbook/Robbiblubber.Spellbook.csproj" />
   </Folder>
   <Project Path="Robbiblubber.Util.ConsoleToolkit.UnitTests/Robbiblubber.Util.ConsoleToolkit.UnitTests.csproj" Id="4f6207cf-a3b5-4187-8d62-6c3a90e6a3f5" />
@@ -11,6 +12,7 @@
   <Project Path="Robbiblubber.Util.FileStorageAdapters.Shell/Robbiblubber.Util.FileStorageAdapters.Shell.csproj" />
   <Project Path="Robbiblubber.Util.FileStorageAdapters.Ssh/Robbiblubber.Util.FileStorageAdapters.Ssh.csproj" />
   <Project Path="Robbiblubber.Util.FileStorageAdapters/Robbiblubber.Util.FileStorageAdapters.csproj" />
+  <Project Path="Robbiblubber.Util.LanguageModels.Controls.Eto/Robbiblubber.Util.LanguageModels.Controls.Eto.csproj" />
   <Project Path="Robbiblubber.Util.LanguageModels.Controls/Robbiblubber.Util.LanguageModels.Controls.csproj" />
   <Project Path="Robbiblubber.Util.LanguageModels/Robbiblubber.Util.LanguageModels.csproj" />
   <Project Path="Robbiblubber.Util.LocalOllama/Robbiblubber.Util.LocalOllama.csproj" />

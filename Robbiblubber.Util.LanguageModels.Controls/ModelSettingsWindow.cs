@@ -8,10 +8,12 @@ using System.Text.Json;
 using Robbiblubber.Util.LocalOllama;
 
 using Robbiblubber.Spellbook.Controls;
+using System.Runtime.Versioning;
 
 
 
 /// <summary>This class edits a draft language model configuration.</summary>
+[SupportedOSPlatform("windows")]
 public sealed class ModelSettingsWindow: Form
 {
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

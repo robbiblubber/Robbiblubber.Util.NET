@@ -1,4 +1,42 @@
-# robbiblubber.org File Storage Adapters Library
+# File Storage Adapters Library
+
+A common API for accessing file-oriented storage systems such as local file
+systems, FTP servers, SSH/SFTP servers and SharePoint document libraries for
+.NET 10. No platform-dependent code.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.FileStorageAdapters)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.FileStorageAdapters)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.FileStorageAdapters
+```
+
+```csharp
+using Robbiblubber.Util.FileStorageAdapters;
+
+// Pass initialized adapters; their lifetime remains the caller's responsibility.
+static async Task CopyReportAsync(IAdapter sourceAdapter, IAdapter targetAdapter)
+{
+	IDirectory source = sourceAdapter.OpenDirectory("/documents");
+	IDirectory target = targetAdapter.OpenDirectory("/incoming");
+
+	IFile file = await source.GetFileAsync("report.pdf");
+	await file.CopyToAsync(target, "report.pdf", overwrite: true);
+}
+```
+
+**Contents:** [Storage Model](#storage-model) · [Supported Operations](#supported-operations) · [Paths](#paths) · [Overwrite and Merge Behavior](#overwrite-and-merge-behavior) · [Example](#example) · [Adapters](#adapters) · [Persisted Attachment Configurations](#persisted-attachment-configurations) · [Streams, Lifetime, and Cancellation](#streams-lifetime-and-cancellation) · [Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org File Storage Adapters Library provides a common API for
 accessing file-oriented storage systems. Applications can work with files and
@@ -10,14 +48,6 @@ The library supports synchronous and asynchronous operations. Asynchronous
 methods accept a `CancellationToken` and form the primitive API used by adapter
 implementations; the common base classes provide the corresponding synchronous
 operations and other functionality that can be composed from these primitives.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org File Storage Adapters Library is provided under the MIT license
-and may be used without restrictions under the conditions of this license
-agreement.
-
 
 ## Storage Model
 
@@ -165,3 +195,28 @@ Cancellation is cooperative and does not roll back completed writes. A failed
 or cancelled recursive transfer can leave a partially populated destination.
 The common API does not guarantee preservation of permissions, timestamps,
 version history, or other provider-specific metadata when copying content.
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems (this library) |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters/license.txt)
+

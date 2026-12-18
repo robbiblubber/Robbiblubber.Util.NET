@@ -10,7 +10,7 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Title>robbiblubber.org SharePoint File System Adapter Library</Title>
-    <Version>1.1.0</Version>
+    <Version>1.1.2</Version>
     <Authors>Alexander Lang</Authors>
     <Company>robbiblubber.org</Company>
     <Product>robbiblubber.org Utility Libraries</Product>

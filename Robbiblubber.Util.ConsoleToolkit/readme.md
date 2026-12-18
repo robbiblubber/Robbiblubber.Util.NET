@@ -1,20 +1,49 @@
-# robbiblubber.org Console Toolkit Library
+# Console Toolkit Library
+
+A progress bar and an animated spinner with custom colors and status text for
+.NET 10 console applications. No external package dependencies.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.ConsoleToolkit)](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.ConsoleToolkit)](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.ConsoleToolkit/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.ConsoleToolkit
+```
+
+```csharp
+using Robbiblubber.Util.ConsoleToolkit;
+
+ConsoleProgressBar bar = new() { BarSize = 30, Text = "Processing files..." };
+bar.Show();
+
+for(int i = 1; i <= 100; i++)
+{
+	await Task.Delay(25);                       // perform one step
+	bar.Value = i;                              // updates the display
+}
+
+bar.Text = "Done.";
+bar.Finish();
+```
+
+**Contents:** [Progress Bar](#progress-bar) · [Spinner](#spinner) · [Console Output](#console-output) · [Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org Console Toolkit Library provides a progress bar and an
 animated spinner for console applications. Both support custom colors and
-status text.
-
-The library targets .NET 8 and .NET 10 and has no external package dependencies.
-It is intended for interactive terminals that support colors and updating the
-current line.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org Console Toolkit Library is provided under the MIT license
-and may be used without restrictions under the conditions of this license
-agreement.
-
+status text. The library targets .NET 10 and has no external package
+dependencies. It is intended for interactive terminals that support colors and
+updating the current line.
 
 ## Progress Bar
 
@@ -205,3 +234,28 @@ ordinary log messages in those environments.
 The spinner temporarily switches `Console.OutputEncoding` to UTF-8 for each
 frame and restores the previous encoding afterward. Both indicators restore
 console colors in a `finally` block.
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications (this library) |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.ConsoleToolkit/license.txt)
+

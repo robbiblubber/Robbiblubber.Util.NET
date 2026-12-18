@@ -4,13 +4,16 @@
     <IsRidAgnostic>false</IsRidAgnostic>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Description>Shared language model configuration and connectivity for robbiblubber.org applications.</Description>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <!-- Exclude the former UI files in worktrees updated by extracting a source delta. -->
     <Compile Remove="ModelSettingsWindow.cs;_ModelPasswordWindow.cs" />
+    <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
     <InternalsVisibleTo Include="Robbiblubber.Util.LanguageModels.Controls" />
+    <InternalsVisibleTo Include="Robbiblubber.Util.LanguageModels.Controls.Eto" />
     <InternalsVisibleTo Include="Robbiblubber.Util.UnitTests" />
     <PackageReference Include="Microsoft.Copilot.SDK" Version="2.0.13" />
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />

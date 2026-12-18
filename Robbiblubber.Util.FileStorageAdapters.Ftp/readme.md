@@ -1,14 +1,42 @@
-# robbiblubber.org FTP File Storage Adapter Library
+# FTP File Storage Adapter Library
 
-The robbiblubber.org FTP File Storage Adapter Library provides access to FTP and FTPS servers through the common API defined by the
-FileStorageAdapters Library. Files and directories are exposed through `IFile`,
-`IDirectory`, and `IElement`.
+File storage adapter for FTP and FTPS servers for .NET 10.
 
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.FileStorageAdapters.Ftp)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.FileStorageAdapters.Ftp)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.Ftp/license.txt)
 
-The library is provided under the MIT license and may be used under the
-conditions of that license agreement.
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.FileStorageAdapters.Ftp
+```
+
+```csharp
+using Robbiblubber.Util.FileStorageAdapters;
+using Robbiblubber.Util.FileStorageAdapters.Ftp;
+
+using FtpAdapter adapter = new("ftp.example.org", 21, "username", "password");
+IDirectory directory = adapter.OpenDirectory("/incoming");
+
+IFile source = await directory.GetFileAsync("report.txt");
+await using Stream content = await source.ReadAsync();
+```
+
+**Contents:** [Opening a Directory](#opening-a-directory) · [Connection Settings](#connection-settings) · [Persisted Attachment Configurations](#persisted-attachment-configurations) · [Supported Operations](#supported-operations) · [Paths and Metadata](#paths-and-metadata) · [Example](#example) · [Concurrent access and buffered reads](#concurrent-access-and-buffered-reads) · [Conflict guarantees](#conflict-guarantees) · [Related packages](#related-packages)
+
+
+## Overview
+
+The robbiblubber.org FTP File Storage Adapter Library provides access to FTP
+and FTPS servers through the common API defined by the FileStorageAdapters
+Library. Files and directories are exposed through `IFile`, `IDirectory`, and
+`IElement`.
 
 ## Opening a Directory
 
@@ -143,3 +171,28 @@ remaining conflict-handling work and validation status.
 ## Conflict guarantees
 
 Standard FTP cannot atomically create a caller-named file only if absent. The existence check is serialized within one adapter, but other clients can still race it. Do not rely on overwrite:false as a cross-client create-only guarantee.
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter (this library) |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.Ftp/license.txt)
+

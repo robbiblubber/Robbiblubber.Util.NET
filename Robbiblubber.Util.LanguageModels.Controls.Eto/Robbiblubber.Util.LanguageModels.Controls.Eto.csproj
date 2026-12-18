@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <RootNamespace>Robbiblubber.Util.LanguageModels.Controls</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The language tables are shared with the Windows Forms dialogs. -->
+    <None Include="..\Robbiblubber.Util.LanguageModels.Controls\locale\*.ltab" Link="locale\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
+    <ProjectReference Include="..\..\Robbiblubber.Spellbook.NET\Robbiblubber.Spellbook.Controls.Eto\Robbiblubber.Spellbook.Controls.Eto.csproj" />
+    <ProjectReference Include="..\..\Robbiblubber.Spellbook.NET\Robbiblubber.Spellbook\Robbiblubber.Spellbook.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.LanguageModels\Robbiblubber.Util.LanguageModels.csproj" />
+  </ItemGroup>
+</Project>

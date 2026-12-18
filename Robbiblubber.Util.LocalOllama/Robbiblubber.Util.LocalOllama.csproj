@@ -3,19 +3,13 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>0.1.1</Version>
-    <Authors>Alexander Lang</Authors>
-    <Company>robbiblubber.org</Company>
-    <Product>robbiblubber.org Utility Libraries</Product>
-    <Description>Discover, start and install local Ollama and connect to its HTTP API.</Description>
-    <PackageProjectUrl>https://robbiblubber.org/</PackageProjectUrl>
-    <PackageReadmeFile>readme.md</PackageReadmeFile>
-    <PackageLicenseFile>license.txt</PackageLicenseFile>
-    <PackageTags>ollama;local-ai;windows</PackageTags>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
     <None Remove="readme.md;license.txt" />
+    <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
     <None Include="readme.md;license.txt" Pack="true" PackagePath="" />
   </ItemGroup>
 </Project>

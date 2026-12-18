@@ -1,26 +1,52 @@
-## robbiblubber.org PDF Text Library
+# PDF Text Library
 
-The robbiblubber.org PDF Text Library provides utilities for working with PDF documents.
-Its primary component is the PdfTextExtractor, which offers general-purpose PDF text extraction
-with optional OCR support.
+General-purpose PDF text extraction with automatic OCR fallback for scanned
+pages, for .NET 10.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.PdfText)](https://www.nuget.org/packages/Robbiblubber.Util.PdfText)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.PdfText)](https://www.nuget.org/packages/Robbiblubber.Util.PdfText)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.PdfText/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.PdfText
+```
+
+```csharp
+using Robbiblubber.Util.PdfText;
+
+using PdfTextExtractor extractor = new();
+PdfTextExtractor.Result result = await extractor.GetResultAsync("example.pdf");
+
+Console.WriteLine(result.Text);
+```
+
+**Contents:** [PdfTextExtractor](#pdftextextractor) · [Related packages](#related-packages)
+
+
+## Overview
+
+The robbiblubber.org PDF Text Library provides utilities for working with PDF
+documents. Its primary component is the `PdfTextExtractor`, which offers
+general-purpose PDF text extraction with optional OCR support.
 
 Its main features include:
+
 - Native text extraction using PdfPig.
 - Automatic OCR fallback using Tesseract for scanned pages.
 - Optional table reconstruction in Markdown or TSV format.
 - Automatic orientation detection and OCR preprocessing.
 - Parallel page processing for improved performance.
 
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
-
-**Robbiblubber.Util.PdfText depends on Tesseract. Applications using OCR should reference the Tesseract
-NuGet package directly so that the native runtime binaries are copied to the output directory.**
-
-The robbiblubber.org PDF Text Library is provided under the MIT license
-and may be used without restrictions under the conditions of this license
-agreement.
-
+The library depends on Tesseract; applications using OCR should reference the
+Tesseract NuGet package directly, so that the native runtime binaries are
+copied to the output directory.
 
 ## PdfTextExtractor
 
@@ -106,3 +132,28 @@ foreach(PageExtractionResult page in result.LowConfidencePages())
     Console.WriteLine($"Warning: Page {page.PageNumber} has low OCR confidence.");
 }
 ```
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support (this library) |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.PdfText/license.txt)
+

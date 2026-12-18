@@ -1,4 +1,40 @@
-# robbiblubber.org SharePoint Adapter Library
+# SharePoint Adapter Library
+
+File storage adapter for SharePoint Online document libraries through Microsoft
+Graph for .NET 10.
+
+[![NuGet](https://img.shields.io/nuget/v/Robbiblubber.Util.FileStorageAdapters.SharePoint)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint)
+[![Downloads](https://img.shields.io/nuget/dt/Robbiblubber.Util.FileStorageAdapters.SharePoint)](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.SharePoint/license.txt)
+
+[Website](https://robbiblubber.org/en/projects/util/) ·
+[Repository](https://github.com/robbiblubber/Robbiblubber.Util.NET) ·
+[Issues](https://github.com/robbiblubber/Robbiblubber.Util.NET/issues)
+
+
+## Quick start
+
+```
+dotnet add package Robbiblubber.Util.FileStorageAdapters.SharePoint
+```
+
+```csharp
+using Robbiblubber.Util.FileStorageAdapters;
+using Robbiblubber.Util.FileStorageAdapters.SharePoint;
+
+SharePointTarget target = SharePointTarget.FromSiteUrl(
+	"https://tenant.sharepoint.com/sites/project", libraryName: "Documents");
+
+using SharePointAdapter adapter = SharePointAdapter.CreateInteractive(
+	target, tenantId: "TENANT-ID", clientId: "APPLICATION-ID");
+
+IDirectory directory = adapter.OpenDirectory("/reports");
+```
+
+**Contents:** [Opening a Directory](#opening-a-directory) · [Authentication](#authentication) · [Supported Operations](#supported-operations) · [Paths and Remote Behavior](#paths-and-remote-behavior) · [Uploads](#uploads) · [Metadata](#metadata) · [Example](#example) · [Concurrent operations and disposal](#concurrent-operations-and-disposal) · [Related packages](#related-packages)
+
+
+## Overview
 
 The robbiblubber.org SharePoint Adapter Library provides access to SharePoint
 Online document libraries through the common API defined by the
@@ -9,14 +45,6 @@ directly on Microsoft Graph for file operations.
 The adapter uses Microsoft Graph and Azure Identity for remote access and
 authentication. Each adapter instance exposes one document library as its
 logical file-system root.
-
-The repository can be found at https://github.com/robbiblubber/Robbiblubber.Util.NET.
-For general information see http://robbiblubber.org/.
-
-The robbiblubber.org SharePoint Adapter Library is provided under the MIT
-license and may be used without restrictions under the conditions of this
-license agreement.
-
 
 ## Opening a Directory
 
@@ -234,3 +262,28 @@ Do not await adapter disposal from an active source-stream or authentication
 callback: the enclosing operation must finish before disposal can complete.
 
 Implementation and test status: see THREAD-SAFETY-PLAN.md in the source archive.
+
+
+## Related packages
+
+| Library | Purpose |
+|---------|---------|
+| [`Robbiblubber.Util.ConsoleToolkit`](https://www.nuget.org/packages/Robbiblubber.Util.ConsoleToolkit) | Progress bar and spinner for console applications |
+| [`Robbiblubber.Util.FileStorageAdapters`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters) | Common API for file-oriented storage systems |
+| [`Robbiblubber.Util.FileStorageAdapters.LocalFileSystem`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.LocalFileSystem) | Local file system adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ftp`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ftp) | FTP and FTPS adapter |
+| [`Robbiblubber.Util.FileStorageAdapters.Ssh`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.Ssh) | SSH and SFTP adapters |
+| [`Robbiblubber.Util.FileStorageAdapters.SharePoint`](https://www.nuget.org/packages/Robbiblubber.Util.FileStorageAdapters.SharePoint) | SharePoint Online adapter (this library) |
+| [`Robbiblubber.Util.FileStorageAdapters.Shell`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.FileStorageAdapters.Shell) | Universal shell (`rush`) for file storage adapters |
+| [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
+| [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
+| [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing |
+| [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
+| [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
+| [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |
+
+
+## License
+
+[MIT](https://github.com/robbiblubber/Robbiblubber.Util.NET/blob/master/Robbiblubber.Util.FileStorageAdapters.SharePoint/license.txt)
+
