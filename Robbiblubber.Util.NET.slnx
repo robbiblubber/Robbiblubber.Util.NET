@@ -12,6 +12,7 @@
   <Project Path="Robbiblubber.Util.FileStorageAdapters.Shell/Robbiblubber.Util.FileStorageAdapters.Shell.csproj" />
   <Project Path="Robbiblubber.Util.FileStorageAdapters.Ssh/Robbiblubber.Util.FileStorageAdapters.Ssh.csproj" />
   <Project Path="Robbiblubber.Util.FileStorageAdapters/Robbiblubber.Util.FileStorageAdapters.csproj" />
+  <Project Path="Robbiblubber.Util.LanguageModels.Cli/Robbiblubber.Util.LanguageModels.Cli.csproj" />
   <Project Path="Robbiblubber.Util.LanguageModels.Controls.Eto/Robbiblubber.Util.LanguageModels.Controls.Eto.csproj" />
   <Project Path="Robbiblubber.Util.LanguageModels.Controls/Robbiblubber.Util.LanguageModels.Controls.csproj" />
   <Project Path="Robbiblubber.Util.LanguageModels/Robbiblubber.Util.LanguageModels.csproj" />

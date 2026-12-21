@@ -37,7 +37,7 @@ public sealed class ModelConfiguration
 	/// <summary>Gets the shared per-user configuration file.</summary>
 	internal static string _SharedFile
 	{
-		get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "robbiblubber.org", "LanguageModels", "settings.dat"); }
+		get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "robbiblubber.org", "LanguageModels", "settings.dat"); }
 	}
 
 
@@ -263,6 +263,22 @@ public sealed class ModelConfiguration
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// public static methods                                                                                            //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Gets the settings file of a tool. A tool reads it with <c>Load(GetToolFile(tool))</c>, which falls back to the shared settings
+	/// while the file does not exist. The <c>llmcfg</c> command edits it with <c>--tool</c>.</summary>
+	/// <param name="tool">Tool name, e.g. <c>docw</c>: letters, digits, '.', '_' and '-'.</param>
+	/// <returns>Returns the full path of the tool settings file.</returns>
+	/// <exception cref="ArgumentException">The tool name is empty or contains other characters.</exception>
+	public static string GetToolFile(string tool)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(tool);
+		if(!tool.All(m => char.IsAsciiLetterOrDigit(m) || (m == '.') || (m == '_') || (m == '-')) || tool.StartsWith('.'))
+		{
+			throw new ArgumentException("Use letters, digits, '.', '_' and '-' for the tool name.", nameof(tool));
+		}
+		return Path.Combine(Path.GetDirectoryName(_SharedFile)!, "tools", tool.ToLowerInvariant() + ".dat");
+	}
+
 
 	/// <summary>Loads the shared configuration or creates initial settings on first use.</summary>
 	/// <returns>Returns an editable configuration.</returns>

@@ -128,6 +128,13 @@ account, enter the API key again. Outside Windows, a file password is required
 to save a configuration containing an API key. Password-protected files from
 previous versions remain readable.
 
+Command-line tools use **`ModelConfiguration.GetToolFile(tool)`** as their
+application file (`...\LanguageModels\tools\<tool>.dat`) and load it with
+`ModelConfiguration.Load(ModelConfiguration.GetToolFile("docw"))`, which falls
+back to the shared settings while the tool has no own file. The
+[`llmcfg`](../Robbiblubber.Util.LanguageModels.Cli/readme.md) command edits
+the shared settings, a tool's settings (`--tool`) or any file (`--file`).
+
 
 ## Related libraries
 
@@ -143,6 +150,7 @@ previous versions remain readable.
 | [`Robbiblubber.Util.PdfText`](https://www.nuget.org/packages/Robbiblubber.Util.PdfText) | PDF text extraction with OCR support |
 | [`Robbiblubber.Util.PdfText.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.PdfText.Cli) | Command-line tool (`xpdf`) for PDF text extraction |
 | [`Robbiblubber.Util.LanguageModels`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels) | Language model configuration, chat clients and model testing (this library) |
+| [`Robbiblubber.Util.LanguageModels.Cli`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Cli) | Command-line tool (`llmcfg`) for the model settings |
 | [`Robbiblubber.Util.LanguageModels.Controls`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls) | Language model dialogs for Windows Forms |
 | [`Robbiblubber.Util.LanguageModels.Controls.Eto`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LanguageModels.Controls.Eto) | Language model dialogs for Eto.Forms |
 | [`Robbiblubber.Util.LocalOllama`](https://github.com/robbiblubber/Robbiblubber.Util.NET/tree/master/Robbiblubber.Util.LocalOllama) | Connection to a local Ollama server |

@@ -14,6 +14,7 @@
     <Compile Include="..\Robbiblubber.Util.FileStorageAdapters\Properties\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
     <InternalsVisibleTo Include="Robbiblubber.Util.LanguageModels.Controls" />
     <InternalsVisibleTo Include="Robbiblubber.Util.LanguageModels.Controls.Eto" />
+    <InternalsVisibleTo Include="llmcfg" />
     <InternalsVisibleTo Include="Robbiblubber.Util.UnitTests" />
     <PackageReference Include="Microsoft.Copilot.SDK" Version="2.0.13" />
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="11.1.0" />

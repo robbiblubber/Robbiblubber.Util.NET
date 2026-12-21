@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Robbiblubber.Util.LanguageModels\Robbiblubber.Util.LanguageModels.csproj" />
+    <ProjectReference Include="..\Robbiblubber.Util.LanguageModels.Cli\Robbiblubber.Util.LanguageModels.Cli.csproj" />
   </ItemGroup>
 
 </Project>
