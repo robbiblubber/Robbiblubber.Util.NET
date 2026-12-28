@@ -64,7 +64,9 @@ The library builds upon the following packages:
 
 Tesseract requires language data files to perform OCR. These files can be downloaded from the Tesseract GitHub
 repository: https://github.com/tesseract-ocr/
-The Tesseract data files can be placed in the "tessdata" directory within the application's working directory.
+Place them in the directory "tessdata" next to the application. Besides the languages, the file "osd.traineddata" is
+required for orientation detection. The files are checked when a PdfTextExtractor is created; if one is missing, the
+constructor throws a FileNotFoundException, even if no page needs OCR.
 There is a configuration option to specify a custom path for the Tesseract data files if needed.
 
 
@@ -72,10 +74,10 @@ There is a configuration option to specify a custom path for the Tesseract data 
 
 The PdfTextExtractor.Options class defines the configuration options for the PdfTextExtractor. The following
 options are available:
-- Languages: A list of language codes for OCR. The default is "eng+deu" (English and German). The language
+- Languages: The language codes for OCR, separated by "+". The default is "deu+eng" (German and English). The language
   codes should correspond to the Tesseract data files available in the "tessdata" directory.
 - TessDataPath: The path to the Tesseract data files. If not specified, it defaults to the current value of
-  the TESSDATA_PREFIX environment variable or the "tessdata" directory in the application's working directory.
+  the TESSDATA_PREFIX environment variable or the "tessdata" directory next to the application.
 - RenderDpi: The DPI to use when rendering PDF pages for OCR. The default is 300 DPI. Higher DPI can improve
   OCR accuracy but may increase processing time and memory usage.
 - PreprocessForOcr: A boolean option to enable or disable preprocessing of images for OCR. When enabled, it
@@ -85,10 +87,10 @@ options are available:
   When enabled, it performs OCR on all pages, which can be useful for documents that contain a mix of text and
   images or for documents where text extraction may not be reliable. The default is false.
 - OcrFallbackMinWords: The minimum number of words required for text extraction to be considered successful.
-  If extracted text contains fewer words than this threshold, OCR will be performed on the page. Default is 5.
+  If extracted text contains fewer words than this threshold, OCR will be performed on the page. Default is 10.
 - EnableOcrDiagnostics: Allows OCR to output diagnostic information to stderr. Default is false.
 - MinNativeLetters: The minimum number of letters required for text extraction to be considered successful.
-  If extracted text contains fewer letters than this threshold, OCR will be performed on the page. Default is 10.
+  If extracted text contains fewer letters than this threshold, OCR will be performed on the page. Default is 25.
 - MaxDegreeOfParallelism: The maximum number of concurrent threads to use for processing PDF pages. The default
   corresponds to the number of logical processors on the system. Adjusting this value can help optimize
   performance and resource utilization.
@@ -123,11 +125,11 @@ PdfTextExtractor.Options options = new()
 
 using PdfTextExtractor extractor = new(options);
 
-PdfExtractionResult result = extractor.Extract("example.pdf");
+PdfTextExtractor.Result result = await extractor.GetResultAsync("example.pdf");
 
 Console.WriteLine(result.Text);
 
-foreach(PageExtractionResult page in result.LowConfidencePages())
+foreach(PdfTextExtractor.ResultPage page in result.LowConfidence())
 {
     Console.WriteLine($"Warning: Page {page.PageNumber} has low OCR confidence.");
 }

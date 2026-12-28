@@ -3,6 +3,8 @@
 using System.Globalization;
 using System.Text;
 
+using System.Runtime.Loader;
+
 using Robbiblubber.Spellbook;
 
 
@@ -117,8 +119,24 @@ public sealed class ShellContext: IAttachInteraction, IDisposable
         ArgumentNullException.ThrowIfNull(error);
 
 
-        PluginLoader loader = new(PathOp.ApplicationDirectory, true);
-        List<T> rval = loader.CreateInstances<T>();
+        foreach(string i in Directory.GetFiles(PathOp.ApplicationDirectory, "*.dll"))
+        {
+            try
+            {
+                AssemblyLoadContext.Default.LoadFromAssemblyPath(i);
+            }
+            catch(Exception ex) when(ex is BadImageFormatException or FileLoadException) {}
+        }
+
+        List<T> rval = new();
+        foreach(Type i in ClassOp.GetImplementations<T>())
+        {
+            try
+            {
+                rval.Add((T) Activator.CreateInstance(i)!);
+            }
+            catch(Exception ex) { error.WriteLine($"{i.FullName}: {(ex.InnerException ?? ex).Message}"); }
+        }
 
         return rval.OrderBy(i => i.GetType().FullName, StringComparer.Ordinal).ToArray();
     }

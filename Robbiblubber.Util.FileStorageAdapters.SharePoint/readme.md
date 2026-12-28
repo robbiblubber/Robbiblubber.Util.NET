@@ -98,7 +98,7 @@ client-secret, client-certificate, managed-identity, and
 ```csharp
 SharePointAuthenticationOptions authentication = new()
 {
-    Mode = SharePointAuthenticationMode.InteractiveBrowser,
+    Mode = SharePointAuthenticationMode.INTERACTIVE_BROWSER,
     TenantId = "TENANT-ID",
     ClientId = "APPLICATION-ID",
     RedirectUri = "http://localhost"

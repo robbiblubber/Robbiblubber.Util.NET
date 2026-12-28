@@ -9,6 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <ApplicationIcon>robbiblubber_shell.ico</ApplicationIcon>
+    <AssemblyName>rush</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

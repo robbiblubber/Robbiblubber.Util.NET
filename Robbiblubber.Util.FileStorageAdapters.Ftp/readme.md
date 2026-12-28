@@ -48,9 +48,9 @@ using Robbiblubber.Util.FileStorageAdapters.Ftp;
 
 FtpAdapterOptions options = new()
 {
-    Security = FtpSecurity.ExplicitTls,
-    DataConnectionMode = FtpDataConnectionMode.Passive,
-    InternetProtocol = FtpInternetProtocol.Any,
+    Security = FtpSecurity.EXPLICIT_TLS,
+    DataConnectionMode = FtpDataConnectionMode.PASSIVE,
+    InternetProtocol = FtpInternetProtocol.ANY,
     ConnectTimeout = TimeSpan.FromSeconds(30),
     DataConnectionConnectTimeout = TimeSpan.FromSeconds(30),
     SocketKeepAlive = true
@@ -66,8 +66,8 @@ elements, and dispose it after those operations are complete. Completed read sna
 
 ## Connection Settings
 
-`FtpSecurity.None`, `ExplicitTls`, and `ImplicitTls` select plain FTP, explicit
-FTPS, and implicit FTPS. The default is `None`; select a TLS mode explicitly
+`FtpSecurity.NONE`, `EXPLICIT_TLS`, and `IMPLICIT_TLS` select plain FTP, explicit
+FTPS, and implicit FTPS. The default is `NONE`; select a TLS mode explicitly
 when encryption is required. FTPS and SFTP are different protocols; use
 `SftpAdapter` from the SSH adapter library for an SFTP server.
 

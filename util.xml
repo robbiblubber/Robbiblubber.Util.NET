@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Documentation of the assemblies and namespaces of Robbiblubber.Util.NET for DocWelder.
+     Enter this file in the field "Documentation" of the code base. -->
+<doc>
+	<members>
+
+		<!-- assemblies -->
+
+		<member name="A:Robbiblubber.Util.ConsoleToolkit.dll">
+			<summary>The Console Toolkit Library: a progress bar and an animated spinner with custom colors and status text for console applications.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and has no external package dependencies. It is intended for interactive terminals that support colors and updating the
+				current line.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.FileStorageAdapters.dll">
+			<summary>The File Storage Adapters Library: a common API for file-oriented storage systems such as local file systems, FTP servers, SSH/SFTP servers and SharePoint document libraries.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and contains no platform-dependent code. The adapters for the storage systems are provided by separate
+				libraries.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.FileStorageAdapters.LocalFileSystem.dll">
+			<summary>The Local File System Adapter Library: access to the local file system through the common API of the File Storage Adapters Library.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and works on every platform supported by the runtime.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.FileStorageAdapters.Ftp.dll">
+			<summary>The FTP File Storage Adapter Library: access to FTP and FTPS servers through the common API of the File Storage Adapters Library.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and uses FluentFTP.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.FileStorageAdapters.Ssh.dll">
+			<summary>The SSH File Storage Adapter Library: access to remote POSIX file systems over SSH and to SFTP servers through the common API of the File Storage Adapters Library.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and uses SSH.NET.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.FileStorageAdapters.SharePoint.dll">
+			<summary>The SharePoint Adapter Library: access to SharePoint Online document libraries through the common API of the File Storage Adapters Library.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and uses Microsoft Graph and Azure Identity.</para>
+			</remarks>
+		</member>
+
+		<member name="A:rush.dll">
+			<summary>The Universal Shell (<c>rush</c>): a command line and script runner with one set of commands for all storage systems that have a file storage adapter.</summary>
+			<remarks>
+				<para>The application targets .NET 10. It finds adapters and additional commands in the application directory, so it can be extended without changing
+				it.</para>
+			</remarks>
+		</member>
+
+		<member name="A:llmcfg.dll">
+			<summary>The Language Model Configuration Tool (<c>llmcfg</c>): configures the language model of applications on the command line, without a user interface.</summary>
+			<remarks>
+				<para>The application targets .NET 10 and contains no public types. It edits the same settings files as the dialogs of the Language Models Controls
+				Library.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.LanguageModels.dll">
+			<summary>The Language Models Library: configuration, client creation and model testing for Ollama, OpenAI-compatible APIs and GitHub Copilot.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and contains no platform-dependent code. The dialogs for the settings are provided by
+				<c>Robbiblubber.Util.LanguageModels.Controls</c> for Windows Forms and <c>Robbiblubber.Util.LanguageModels.Controls.Eto</c> for Eto.Forms.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.LanguageModels.Controls.Eto.dll">
+			<summary>The Language Models Controls Library for Eto.Forms: dialogs for model selection, model tests and passwords on Windows, Linux and macOS.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and contains no platform-dependent code. The application references the platform library of the Spellbook Controls
+				Library for its Eto.Forms platform.</para>
+				<para><c>Robbiblubber.Util.LanguageModels.Controls</c> is its counterpart for Windows Forms. An application references one of the two libraries, not
+				both.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.LocalOllama.dll">
+			<summary>The Local Ollama Library: connects applications to a local Ollama server and sets it up on Windows.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and has no external dependencies. On Linux and macOS it connects to a server that is already running.</para>
+			</remarks>
+		</member>
+
+		<member name="A:Robbiblubber.Util.PdfText.dll">
+			<summary>The PDF Text Library: extracts text from PDF documents, with optical character recognition (OCR) for scanned pages.</summary>
+			<remarks>
+				<para>The library targets .NET 10 and uses PdfPig, Docnet and Tesseract. Applications that use OCR should reference the Tesseract package directly, so
+				that its native binaries are copied to the output directory.</para>
+			</remarks>
+		</member>
+
+		<member name="A:xpdf.dll">
+			<summary>The PDF Text Tool (<c>xpdf</c>): extracts the text of a PDF document into a text file on the command line.</summary>
+			<remarks>
+				<para>The application targets .NET 10 and contains no public types. It uses the PDF Text Library with its default options.</para>
+			</remarks>
+		</member>
+
+
+		<!-- namespaces -->
+
+		<member name="N:Robbiblubber.Util.ConsoleToolkit">
+			<summary>Contains a progress bar and a spinner for console applications.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.ConsoleToolkit.ConsoleProgressBar"/> shows progress within an integer range,
+				<see cref="T:Robbiblubber.Util.ConsoleToolkit.ConsoleSpinner"/> indicates an operation whose progress is not known.
+				<see cref="T:Robbiblubber.Util.ConsoleToolkit.ConsoleProgressBarBase"/> is the base class for progress bars with a different appearance.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters">
+			<summary>Contains the common API for file-oriented storage systems.</summary>
+			<remarks>
+				<para>An <see cref="T:Robbiblubber.Util.FileStorageAdapters.IAdapter"/> represents a storage system. Its method <c>OpenDirectory</c> returns an
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.IDirectory"/>, from which files and directories are listed, read, written, copied and moved, also
+				between different storage systems.</para>
+				<list type="bullet">
+					<item><description><b>Storage:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.IElement"/> defines what files and directories have in common;
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.IFile"/> and <see cref="T:Robbiblubber.Util.FileStorageAdapters.IDirectory"/> add their own
+					operations. <see cref="T:Robbiblubber.Util.FileStorageAdapters.ILocalFilePathProvider"/> returns local paths for files that the operating system can
+					open directly.</description></item>
+					<item><description><b>Attachments:</b> an <see cref="T:Robbiblubber.Util.FileStorageAdapters.IAttacher"/> creates adapters from arguments and uses
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.IAttachInteraction"/> to ask for missing input.
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.AttachConfig"/> stores and restores the settings of an attachment; an
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.IConfigurableAttacher"/> supports such configurations.</description></item>
+				</list>
+				<para>To write an adapter, derive its files and directories from the classes in <see cref="N:Robbiblubber.Util.FileStorageAdapters.Base"/>.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.Base">
+			<summary>Contains base classes for the implementation of file storage adapters.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.FileStorageAdapters.Base.FileBase"/> and <see cref="T:Robbiblubber.Util.FileStorageAdapters.Base.DirectoryBase"/>
+				are derived from <see cref="T:Robbiblubber.Util.FileStorageAdapters.Base.ElementBase"/>. They provide the synchronous methods and everything else that
+				can be composed from the asynchronous operations, so an adapter implements only the native operations of its storage system.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.LocalFileSystem">
+			<summary>Contains the file storage adapter for the local file system.</summary>
+			<remarks>
+				<para>Start with <see cref="T:Robbiblubber.Util.FileStorageAdapters.LocalFileSystem.LfsAdapter"/>. It works on every platform supported by the .NET
+				runtime. <see cref="T:Robbiblubber.Util.FileStorageAdapters.LocalFileSystem.LfsAttacher"/> and
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.LocalFileSystem.LfsAttachConfig"/> create the adapter from arguments and from stored settings.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.Ftp">
+			<summary>Contains the file storage adapter for FTP and FTPS servers.</summary>
+			<remarks>
+				<para>Start with <see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpAdapter"/>.
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpAdapterOptions"/> selects encryption with
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpSecurity"/>, active or passive data connections with
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpDataConnectionMode"/>, the IP version and timeouts. Connections are not encrypted by
+				default.</para>
+				<para><see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpAttacher"/> and <see cref="T:Robbiblubber.Util.FileStorageAdapters.Ftp.FtpAttachConfig"/>
+				create the adapter from arguments and from stored settings. For SFTP servers, use
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Ssh.SftpAdapter"/>.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.Ssh">
+			<summary>Contains the file storage adapters for SFTP servers and for remote file systems over SSH.</summary>
+			<remarks>
+				<list type="bullet">
+					<item><description><b>SFTP:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Ssh.SftpAdapter"/> uses the SSH File Transfer Protocol and
+					requires only the SFTP subsystem of the server.</description></item>
+					<item><description><b>SSH:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Ssh.SshAdapter"/> runs commands on the server. It requires a POSIX
+					shell, GNU <c>find</c> and GNU <c>stat</c>.</description></item>
+				</list>
+				<para><see cref="T:Robbiblubber.Util.FileStorageAdapters.Ssh.SftpAdapterOptions"/> and
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Ssh.SshAdapterOptions"/> contain the connection settings, for example timeouts and the expected host
+				key.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.SharePoint">
+			<summary>Contains the file storage adapter for SharePoint Online document libraries.</summary>
+			<remarks>
+				<para>Start with <see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointAdapter"/>. A
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointTarget"/> describes the document library,
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointAuthenticationOptions"/> the sign-in to Microsoft Graph, and
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointAdapterOptions"/> transfers and endpoints.</para>
+				<para><see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointAttacher"/> and
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.SharePoint.SharePointAttachConfig"/> create the adapter from arguments and from stored
+				settings.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.Shell">
+			<summary>Contains the session, the interpreter and the interface for commands of the Universal Shell (<c>rush</c>).</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.ShellInterpreter"/> executes input and scripts.
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.ShellContext"/> holds the state of a session with every
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Attachment"/>. To add a command, implement
+				<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.IShellCommand"/> in an assembly in the application directory.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.FileStorageAdapters.Shell.Commands">
+			<summary>Contains the built-in commands of the Universal Shell (<c>rush</c>).</summary>
+			<remarks>
+				<list type="bullet">
+					<item><description><b>Attachments:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.AttachCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.DetachCommand"/></description></item>
+					<item><description><b>Navigation and search:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.CdCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.PwdCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.LsCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.FindCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.StatCommand"/></description></item>
+					<item><description><b>Files and directories:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.CpCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.MvCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.RmCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.MkdirCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.TouchCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.OpenCommand"/></description></item>
+					<item><description><b>Content:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.CatCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.HeadCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.TailCommand"/></description></item>
+					<item><description><b>Shell:</b> <see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.HelpCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.HistoryCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.PromptCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.EchoCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.ClearCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.RushCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.ExitCommand"/>,
+					<see cref="T:Robbiblubber.Util.FileStorageAdapters.Shell.Commands.ByeCommand"/></description></item>
+				</list>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.LanguageModels">
+			<summary>Contains classes for the configuration and use of language models.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.LanguageModels.ModelConfigurationFile"/> reads and saves settings, either for one application or shared by all
+				applications of a user. <see cref="T:Robbiblubber.Util.LanguageModels.ModelConfigurationStatus"/> tells whether the settings can be used and creates a
+				client for requests. <see cref="T:Robbiblubber.Util.LanguageModels.ModelConfiguration"/> contains the settings, tests them and prepares the model.</para>
+				<para><see cref="T:Robbiblubber.Util.LanguageModels.ModelProvider"/> selects Ollama, an OpenAI-compatible API or GitHub Copilot.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.LanguageModels.Controls">
+			<summary>Contains the dialogs for language model settings and passwords for Eto.Forms.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.LanguageModels.Controls.ModelSettingsWindow"/> edits a copy of a
+				<see cref="T:Robbiblubber.Util.LanguageModels.ModelConfiguration"/>. Show it with <c>ShowModal</c> and read its property <c>Configuration</c> if the
+				dialog returns <c>DialogResult.Ok</c>. The application decides when the model is prepared and the settings are saved.</para>
+				<para>The method <c>RequestPassword</c> asks for the password of a protected settings file or for a new one.</para>
+				<para>The library for Windows Forms uses the same namespace and the same type names.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.LocalOllama">
+			<summary>Contains classes for the connection to a local Ollama server and its setup on Windows.</summary>
+			<remarks>
+				<para><see cref="T:Robbiblubber.Util.LocalOllama.OllamaSetup"/> finds a running server. On Windows it can also start and install Ollama and reports its
+				progress as <see cref="T:Robbiblubber.Util.LocalOllama.OllamaSetupProgress"/>. <see cref="T:Robbiblubber.Util.LocalOllama.OllamaConnection"/> lists the
+				installed models and creates HTTP clients for the native and the OpenAI-compatible API.</para>
+			</remarks>
+		</member>
+
+		<member name="N:Robbiblubber.Util.PdfText">
+			<summary>Contains classes for the extraction of text from PDF documents.</summary>
+			<remarks>
+				<para>Start with <see cref="T:Robbiblubber.Util.PdfText.PdfTextExtractor"/>. <see cref="T:Robbiblubber.Util.PdfText.PdfTextExtractor.Options"/>
+				configures languages, OCR and the format of tables; <see cref="T:Robbiblubber.Util.PdfText.PdfTextExtractor.Result"/> contains the text of the document
+				and of every page.</para>
+			</remarks>
+		</member>
+	</members>
+</doc>
