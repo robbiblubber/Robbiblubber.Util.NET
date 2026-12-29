@@ -60,6 +60,10 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 	private string? _SessionKey = null;
 
 
+	/// <summary>Reasoning efforts by model, as far as they have been requested.</summary>
+	private readonly Dictionary<string, IReadOnlyList<string>> _Efforts = new(StringComparer.Ordinal);
+
+
 	/// <summary>Conversation the current session knows, as returned by <see cref="_GetTranscript"/>.</summary>
 	private List<(ChatRole Role, string Text)> _Known = [];
 
@@ -129,6 +133,20 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 			rval.Add(transcript[i].Text);
 		}
 		return rval;
+	}
+
+
+	/// <summary>Chooses the reasoning effort for a model.</summary>
+	/// <param name="effort">Requested effort, NULL for the default of the model.</param>
+	/// <param name="supported">Efforts that the model supports.</param>
+	/// <returns>Returns the requested effort, or the nearest one that the model supports, preferably a higher one; NULL for the default.</returns>
+	internal static string? _SelectEffort(string? effort, IReadOnlyList<string> supported)
+	{
+		string[] order = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+		int n = Array.IndexOf(order, effort);
+
+		if(n < 0) { return null; }
+		return (order.Skip(n).FirstOrDefault(supported.Contains) ?? order.Take(n).LastOrDefault(supported.Contains));
 	}
 
 
@@ -242,7 +260,9 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 		string? instructions = string.Join("\n\n", new[] { options?.Instructions }.Concat(list.Where(m => m.Role == ChatRole.System).Select(m => m.Text))
 																				.Where(m => !string.IsNullOrWhiteSpace(m)));
 		if(instructions.Length == 0) { instructions = null; }
-		string key = (instructions ?? string.Empty) + "\0" + string.Join("\0", tools.Select(m => m.Name + "\0" + m.JsonSchema.GetRawText()));
+		string model = (string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId);
+		string? effort = _OpenAiChatClient._GetEffort(options?.Reasoning?.Effort);
+		string key = (instructions ?? string.Empty) + "\0" + effort + "\0" + string.Join("\0", tools.Select(m => m.Name + "\0" + m.JsonSchema.GetRawText()));
 		List<(ChatRole Role, string Text)> transcript = _GetTranscript(list);
 		if((transcript.Count == 0) || (transcript[^1].Role != ChatRole.User)) { throw new ArgumentException("The conversation must end with a user message.", nameof(messages)); }
 
@@ -257,8 +277,15 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 			if(continuation is null)
 			{
 				await _CloseSessionAsync().ConfigureAwait(false);
-				_Session = await _Copilot._CreateSessionAsync(client, _Copilot._ChatSession((string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId), instructions,
-																							 tools.Select(m => (AIFunction) new _Tool(this, m)).ToArray()),
+				if(effort is not null)
+				{
+					if(!_Efforts.TryGetValue(model, out IReadOnlyList<string>? efforts))
+					{
+						_Efforts[model] = efforts = await _Copilot._GetEffortsAsync(client, model, _User, cancellationToken).ConfigureAwait(false);
+					}
+					effort = _SelectEffort(effort, efforts);
+				}
+				_Session = await _Copilot._CreateSessionAsync(client, _Copilot._ChatSession(model, instructions, tools.Select(m => (AIFunction) new _Tool(this, m)).ToArray(), effort),
 															  _User, cancellationToken).ConfigureAwait(false);
 				_SessionKey = key;
 				prompt = _GetStartPrompt(transcript);

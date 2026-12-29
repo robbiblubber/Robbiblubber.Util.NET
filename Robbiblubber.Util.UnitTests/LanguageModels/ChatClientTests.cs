@@ -83,6 +83,42 @@ public class ChatClientTests
 	}
 
 
+	/// <summary>The reasoning effort is sent, and left out from then on if the provider rejects it.</summary>
+	[Test]
+	public async Task OpenAi_ReasoningEffort()
+	{
+		string answer = _Stream("{\"choices\":[{\"delta\":{\"content\":\"OK\"},\"finish_reason\":\"stop\"}]}");
+		ChatOptions options = new() { Reasoning = new() { Effort = ReasoningEffort.Low } };
+
+		_Handler handler = new(answer);
+		using(_OpenAiChatClient client = _CreateClient(handler)) { await client.GetResponseAsync([new(ChatRole.User, "Hi")], options); }
+		Assert.That(handler._Requests.Single(), Does.Contain("\"reasoning_effort\":\"low\""));
+
+		handler = new(answer, answer) { _RejectEffort = true };
+		using(_OpenAiChatClient client = _CreateClient(handler))
+		{
+			Assert.That((await client.GetResponseAsync([new(ChatRole.User, "Hi")], options)).Text, Is.EqualTo("OK"));
+			Assert.That((await client.GetResponseAsync([new(ChatRole.User, "Hi")], options)).Text, Is.EqualTo("OK"));
+		}
+		Assert.That(handler._Requests.Select(m => m.Contains("reasoning_effort")), Is.EqualTo(new[] { true, false, false }));
+	}
+
+
+	/// <summary>Copilot models get the nearest reasoning effort they support.</summary>
+	/// <param name="effort">Requested effort.</param>
+	/// <param name="supported">Supported efforts.</param>
+	/// <param name="expected">Expected effort.</param>
+	[TestCase("low", "low,medium,high", "low")]
+	[TestCase("low", "medium,high", "medium")]
+	[TestCase("xhigh", "low,high", "high")]
+	[TestCase("low", "", null)]
+	[TestCase(null, "low,medium", null)]
+	public void Copilot_ReasoningEffort(string? effort, string supported, string? expected)
+	{
+		Assert.That(_CopilotChatClient._SelectEffort(effort, supported.Split(',', StringSplitOptions.RemoveEmptyEntries)), Is.EqualTo(expected));
+	}
+
+
 	/// <summary>The complete response collects the streamed text.</summary>
 	[Test]
 	public async Task OpenAi_GetResponseCollectsText()
@@ -361,6 +397,10 @@ public class ChatClientTests
 		internal List<string> _Requests { get; } = [];
 
 
+		/// <summary>Gets or sets if requests with a reasoning effort are rejected.</summary>
+		internal bool _RejectEffort { get; set; }
+
+
 
 		//////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 		// [override] HttpMessageHandler                                                                                //
@@ -371,6 +411,7 @@ public class ChatClientTests
 		{
 			Assert.That(request.RequestUri?.AbsolutePath, Is.EqualTo("/v1/chat/completions"));
 			_Requests.Add((request.Content is null) ? string.Empty : await request.Content.ReadAsStringAsync(cancellationToken));
+			if(_RejectEffort && _Requests[^1].Contains("reasoning_effort")) { return new(HttpStatusCode.BadRequest) { Content = new StringContent("{\"error\":{\"message\":\"no thinking\"}}") }; }
 
 			(HttpStatusCode status, string body) = _Responses.Dequeue();
 			return new(status) { Content = new StringContent(body, Encoding.UTF8, ((status == HttpStatusCode.OK) ? "text/event-stream" : "application/json")) };

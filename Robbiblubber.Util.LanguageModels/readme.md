@@ -80,7 +80,11 @@ caller-owned `IChatClient` from `Microsoft.Extensions.AI` for all three
 providers. Use `GetStreamingResponseAsync` to show an answer while it is
 generated, or `GetResponseAsync` for the complete answer. Pass the whole
 conversation with each request and put system instructions in
-`ChatOptions.Instructions`.
+`ChatOptions.Instructions`. Without instructions, GitHub Copilot adds its own
+system prompt for programming to every new conversation (about 2700 tokens).
+
+`ChatOptions.Reasoning.Effort` limits how much the model thinks before it
+answers. A model that does not support the effort gets the nearest one, or none.
 
 Tools in `ChatOptions.Tools` that are `AIFunction` instances, for example
 from `AIFunctionFactory.Create`, are invoked automatically while the answer

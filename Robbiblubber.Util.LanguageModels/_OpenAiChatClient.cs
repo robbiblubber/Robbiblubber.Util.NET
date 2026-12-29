@@ -64,6 +64,10 @@ internal sealed class _OpenAiChatClient: IChatClient
 	private readonly ChatClientMetadata _Metadata;
 
 
+	/// <summary>Determines if the provider has rejected the reasoning effort, so it is no longer sent.</summary>
+	private bool _NoEffort = false;
+
+
 	/// <summary>Determines if the client has been disposed.</summary>
 	private bool _Disposed = false;
 
@@ -250,6 +254,23 @@ internal sealed class _OpenAiChatClient: IChatClient
 	}
 
 
+	/// <summary>Converts a reasoning effort to the name that providers use.</summary>
+	/// <param name="effort">Reasoning effort.</param>
+	/// <returns>Returns the name, NULL for the provider default.</returns>
+	internal static string? _GetEffort(ReasoningEffort? effort)
+	{
+		return effort switch
+		{
+			ReasoningEffort.None => "none",
+			ReasoningEffort.Low => "low",
+			ReasoningEffort.Medium => "medium",
+			ReasoningEffort.High => "high",
+			ReasoningEffort.ExtraHigh => "xhigh",
+			_ => null
+		};
+	}
+
+
 	/// <summary>Converts a finish reason.</summary>
 	/// <param name="reason">Finish reason of the provider.</param>
 	/// <returns>Returns the finish reason, NULL if there is none.</returns>
@@ -365,6 +386,7 @@ internal sealed class _OpenAiChatClient: IChatClient
 		if(options.Seed is long seed) { rval["seed"] = seed; }
 		if(options.MaxOutputTokens is int max) { rval[_Modern ? "max_completion_tokens" : "max_tokens"] = max; }
 		if(options.StopSequences is { Count: > 0 } stop) { rval["stop"] = stop.ToArray(); }
+		if((!_NoEffort) && (_GetEffort(options.Reasoning?.Effort) is string effort)) { rval["reasoning_effort"] = effort; }
 
 		if(_CreateTools(options.Tools) is object[] tools)
 		{
@@ -387,6 +409,16 @@ internal sealed class _OpenAiChatClient: IChatClient
 		HttpResponseMessage rval = await _PostAsync(request, cancellationToken).ConfigureAwait(false);
 		try
 		{
+			if((rval.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity) && request.ContainsKey("reasoning_effort"))
+			{
+				// Models without configurable reasoning reject the parameter; the effort is only a wish, so the request is repeated without it.
+				// Not every provider names the parameter, so the reason of the rejection does not matter here.
+				rval.Dispose();
+				request.Remove("reasoning_effort");
+				rval = await _PostAsync(request, cancellationToken).ConfigureAwait(false);
+				if(rval.IsSuccessStatusCode) { _NoEffort = true; }
+			}
+
 			if(rval.StatusCode == HttpStatusCode.BadRequest)
 			{
 				_ModelRequestException error = await _ModelRequestException._ReadAsync(rval, _Secret, cancellationToken).ConfigureAwait(false);

@@ -166,13 +166,15 @@ internal static class _Copilot
 	/// <param name="model">Model ID.</param>
 	/// <param name="instructions">System instructions that replace the runtime's own, NULL to keep them.</param>
 	/// <param name="tools">Tools the model may call; the session invokes them and allows nothing else.</param>
+	/// <param name="effort">Reasoning effort that the model supports, NULL for its default.</param>
 	/// <returns>Returns the session options.</returns>
-	internal static CreateSessionOptions _ChatSession(string model, string? instructions, IReadOnlyList<AIFunction> tools)
+	internal static CreateSessionOptions _ChatSession(string model, string? instructions, IReadOnlyList<AIFunction> tools, string? effort = null)
 	{
 		HashSet<string> names = tools.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
 		CreateSessionOptions rval = _Session(model);
 
 		rval.Events.Streaming = true;
+		if(effort is not null) { rval.Inference.ReasoningEffort = effort; }
 		if(instructions is not null) { rval.SystemMessage = new SystemMessageConfig { Mode = SystemMessageMode.Replace, Content = instructions }; }
 		if(tools.Count > 0)
 		{
@@ -202,6 +204,25 @@ internal static class _Copilot
 
 		IList<AccountAllUsers> users = await client.Rpc.Account.GetAllUsersAsync(token).ConfigureAwait(false);
 		return users.FirstOrDefault(m => _IsAccount(account, m.AuthInfo.Login, m.AuthInfo.Host)) ?? throw new _SignInRequiredException();
+	}
+
+
+	/// <summary>Gets the reasoning efforts that a model supports.</summary>
+	/// <param name="client">Started Copilot client.</param>
+	/// <param name="model">Model ID.</param>
+	/// <param name="user">Account as returned by <see cref="_FindAccountAsync"/>, NULL for the default account.</param>
+	/// <param name="token">Cancellation token.</param>
+	/// <returns>Returns the efforts; the list is empty if the model has none or they are not known.</returns>
+	internal static async Task<IReadOnlyList<string>> _GetEffortsAsync(CopilotClient client, string model, AccountAllUsers? user, CancellationToken token)
+	{
+		try
+		{
+			ModelsListRequest request = ((user is null) ? new() : new() { SelectionId = user.SelectionId });
+			ModelList models = await client.Rpc.Models.ListAsync(request, token).ConfigureAwait(false);
+
+			return (models.Models.FirstOrDefault(m => m.Id == model)?.SupportedReasoningEfforts?.ToArray() ?? []);
+		}
+		catch(Exception) when (!token.IsCancellationRequested) { return []; }
 	}
 
 
