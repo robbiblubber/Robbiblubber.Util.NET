@@ -13,9 +13,13 @@ data
     copilot.connected = Connecté à GitHub Copilot.;
     copilot.count = Modèles disponibles : $COUNT.;
     copilot.empty = Aucun modèle Copilot disponible pour votre compte. Vérifiez votre accès à Copilot et les paramètres de votre organisation.;
+    copilot.failed = Les modèles n’ont pas pu être chargés.;
+    copilot.missing = Le compte $USER n’est pas connecté. Sélectionnez un autre compte ou connectez-vous.;
+    copilot.other = Se connecter avec un autre compte…;
     copilot.required = Connectez-vous à GitHub pour charger les modèles Copilot disponibles pour votre compte.;
     copilot.signin = Se connecter à GitHub…;
     copilot.timeout = Le délai de connexion à Copilot a expiré.;
+    copilot.user = Compte;
     count = Connexion établie. Modèles disponibles : $COUNT.;
     download = À télécharger;
     downloading = Téléchargement d’Ollama…;

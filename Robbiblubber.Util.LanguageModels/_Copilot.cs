@@ -14,6 +14,17 @@ internal static class _Copilot
 	// private static methods                                                                                           //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	/// <summary>Returns if a name belongs to an account.</summary>
+	/// <param name="account">Name of the account.</param>
+	/// <param name="login">User name.</param>
+	/// <param name="host">Address of the GitHub host.</param>
+	/// <returns>Returns TRUE if the account has this name, otherwise returns FALSE.</returns>
+	private static bool _IsAccount(string account, string? login, string? host)
+	{
+		return account.Equals(_AccountName(login, host), StringComparison.OrdinalIgnoreCase);
+	}
+
+
 	/// <summary>Creates a client that uses the current user's Copilot sign-in.</summary>
 	/// <returns>Returns a caller-owned Copilot client.</returns>
 	private static CopilotClient _CreateClient()
@@ -65,9 +76,9 @@ internal static class _Copilot
 	/// <param name="client">Started Copilot client.</param>
 	/// <param name="openBrowser">Opens the authorization page.</param>
 	/// <param name="token">Cancellation token.</param>
-	/// <returns>Returns a task that completes after sign-in.</returns>
-	/// <remarks>The runtime saves the account without selecting it; a client started afterwards picks it up.</remarks>
-	private static async Task _SignInAsync(CopilotClient client, Action<Uri> openBrowser, CancellationToken token)
+	/// <returns>Returns the name of the account.</returns>
+	/// <remarks>The runtime saves the account next to the ones it knows, without selecting it.</remarks>
+	private static async Task<string> _SignInAsync(CopilotClient client, Action<Uri> openBrowser, CancellationToken token)
 	{
 		ServerAccountAuthenticateApi authenticate = client.Rpc.Account.Authenticate;
 		AccountAuthenticateFlow flow = await authenticate.BeginAsync(new AccountAuthenticateBeginRequestGitHub { Method = AuthenticateMethod.Web }, token)
@@ -84,11 +95,11 @@ internal static class _Copilot
 					case AccountAuthenticateStepOpenUrl page when Uri.TryCreate(page.Url, UriKind.Absolute, out Uri? address) &&
 																  address.Scheme == Uri.UriSchemeHttps && address.Host == "github.com" &&
 																  address.UserInfo.Length == 0:
-						openBrowser(address);
+						openBrowser(_WithAccountPicker(address));
 						break;
-					case AccountAuthenticateStepCompleted:
+					case AccountAuthenticateStepCompleted done:
 						completed = true;
-						return;
+						return _AccountName(done.Account.Login, done.Account.Host);
 					case AccountAuthenticateStepPlaintextConsentRequired:
 						throw new InvalidOperationException("Copilot could not store the sign-in securely. Check your system credential store.");
 					case AccountAuthenticateStepFailed error when (error.Reason == AccountAuthenticateFailure.Cancelled):
@@ -117,6 +128,30 @@ internal static class _Copilot
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// internal static methods                                                                                          //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Gets the name that an account is shown and saved with.</summary>
+	/// <param name="login">User name.</param>
+	/// <param name="host">Address of the GitHub host.</param>
+	/// <returns>Returns the user name, followed by the host if it is not GitHub.com.</returns>
+	internal static string _AccountName(string? login, string? host)
+	{
+		string server = (Uri.TryCreate(host, UriKind.Absolute, out Uri? address) ? address.Host : (host ?? string.Empty));
+
+		if(string.IsNullOrEmpty(login)) { return string.Empty; }
+		return ((server.Length == 0) || server.Equals("github.com", StringComparison.OrdinalIgnoreCase)) ? login : (login + "@" + server);
+	}
+
+
+	/// <summary>Adds the account picker to the address of the GitHub authorization page.</summary>
+	/// <param name="address">Address of the authorization page.</param>
+	/// <returns>Returns the address.</returns>
+	/// <remarks>Without it, GitHub uses the account that is signed in to the browser without asking.</remarks>
+	internal static Uri _WithAccountPicker(Uri address)
+	{
+		if(address.Query.Contains("prompt=", StringComparison.Ordinal)) { return address; }
+		return new UriBuilder(address) { Query = ((address.Query.Length > 1) ? (address.Query[1..] + "&") : string.Empty) + "prompt=select_account" }.Uri;
+	}
+
 
 	/// <summary>Creates a client that uses the current user's Copilot sign-in.</summary>
 	/// <returns>Returns a caller-owned Copilot client.</returns>
@@ -152,11 +187,50 @@ internal static class _Copilot
 #pragma warning restore MCPSDK001
 
 
-	/// <summary>Uses the existing Copilot account or signs in and lists its available models.</summary>
+#pragma warning disable MCPSDK001
+	/// <summary>Finds the account that a client uses.</summary>
+	/// <param name="client">Started Copilot client.</param>
+	/// <param name="account">Name of the account, an empty string for the default account of the runtime.</param>
+	/// <param name="token">Cancellation token.</param>
+	/// <returns>Returns the account, or NULL if the client uses its default account.</returns>
+	/// <exception cref="_SignInRequiredException">Thrown when the account is not signed in.</exception>
+	internal static async Task<AccountAllUsers?> _FindAccountAsync(CopilotClient client, string account, CancellationToken token)
+	{
+		GetAuthStatusResponse status = await client.GetAuthStatusAsync(token).ConfigureAwait(false);
+		if(status.IsAuthenticated && ((account.Length == 0) || _IsAccount(account, status.Login, status.Host))) { return null; }
+		if(account.Length == 0) { throw new _SignInRequiredException(); }
+
+		IList<AccountAllUsers> users = await client.Rpc.Account.GetAllUsersAsync(token).ConfigureAwait(false);
+		return users.FirstOrDefault(m => _IsAccount(account, m.AuthInfo.Login, m.AuthInfo.Host)) ?? throw new _SignInRequiredException();
+	}
+
+
+	/// <summary>Starts a session for an account.</summary>
+	/// <param name="client">Started Copilot client.</param>
+	/// <param name="options">Session options.</param>
+	/// <param name="user">Account as returned by <see cref="_FindAccountAsync"/>, NULL for the default account.</param>
+	/// <param name="token">Cancellation token.</param>
+	/// <returns>Returns a caller-owned session.</returns>
+	/// <remarks>The account applies to this session only; the default account of the runtime does not change.</remarks>
+	internal static Task<CopilotSession> _CreateSessionAsync(CopilotClient client, CreateSessionOptions options, AccountAllUsers? user, CancellationToken token)
+	{
+		if(user is not null)
+		{
+			if(string.IsNullOrEmpty(user.Token)) { throw new _SignInRequiredException(); }
+			options.GitHub.Token = user.Token;
+		}
+		return client.CreateSessionAsync(options, token);
+	}
+#pragma warning restore MCPSDK001
+
+
+	/// <summary>Uses an existing Copilot account or signs in, and lists its available models.</summary>
+	/// <param name="account">Name of the account, an empty string for the default account of the runtime.</param>
 	/// <param name="openBrowser">Optional browser launcher. Null to check an existing sign-in only.</param>
 	/// <param name="token">Cancellation token.</param>
-	/// <returns>Returns the signed-in account and model IDs, or null if sign-in is required.</returns>
-	internal static async Task<(string _Login, string[] _Models)?> _ConnectAsync(Action<Uri>? openBrowser, CancellationToken token)
+	/// <returns>Returns the account with its model IDs, and the names of all accounts that are signed in.</returns>
+	/// <remarks>After a sign-in, the new account is used instead of <paramref name="account"/>.</remarks>
+	internal static async Task<_Connection> _ConnectAsync(string account, Action<Uri>? openBrowser, CancellationToken token)
 	{
 		if(openBrowser != null)
 		{
@@ -164,39 +238,57 @@ internal static class _Copilot
 			signIn.CancelAfter(TimeSpan.FromMinutes(5));
 			await using CopilotClient login = _CreateClient();
 			await login.StartAsync(signIn.Token).ConfigureAwait(false);
-			await _SignInAsync(login, openBrowser, signIn.Token).ConfigureAwait(false);
+			account = await _SignInAsync(login, openBrowser, signIn.Token).ConfigureAwait(false);
 		}
 
-		// A new runtime is started after sign-in, because the running one does not select the saved account.
+		// A new runtime is started after sign-in, because the running one may not know the saved account yet.
 		await using CopilotClient client = _CreateClient();
 		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
 		timeout.CancelAfter(TimeSpan.FromSeconds(20));
 		await client.StartAsync(timeout.Token).ConfigureAwait(false);
-		GetAuthStatusResponse account = await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false);
-		if(!account.IsAuthenticated) { return null; }
-		IList<Model> models = await client.ListModelsAsync(timeout.Token).ConfigureAwait(false);
-		return (account.Login ?? string.Empty, models.Select(model => model.Id).Distinct(StringComparer.Ordinal).ToArray());
+
+#pragma warning disable MCPSDK001
+		GetAuthStatusResponse status = await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false);
+		IList<AccountAllUsers> users = await client.Rpc.Account.GetAllUsersAsync(timeout.Token).ConfigureAwait(false);
+		string current = (status.IsAuthenticated ? _AccountName(status.Login, status.Host) : string.Empty);
+		string[] accounts = users.Select(m => _AccountName(m.AuthInfo.Login, m.AuthInfo.Host)).Append(current).Where(m => m.Length > 0)
+								 .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToArray();
+
+		AccountAllUsers? user;
+		try { user = await _FindAccountAsync(client, account, timeout.Token).ConfigureAwait(false); }
+		catch(_SignInRequiredException) { return new(null, [], accounts); }
+
+		string name = ((user is null) ? current : _AccountName(user.AuthInfo.Login, user.AuthInfo.Host));
+		try
+		{
+			IEnumerable<string> models = ((user is null) ?
+				(await client.ListModelsAsync(timeout.Token).ConfigureAwait(false)).Select(m => m.Id) :
+				(await client.Rpc.Models.ListAsync(new ModelsListRequest { SelectionId = user.SelectionId }, timeout.Token).ConfigureAwait(false)).Models.Select(m => m.Id));
+			return new(name, models.Distinct(StringComparer.Ordinal).ToArray(), accounts);
+		}
+		catch(RemoteRpcException ex) { return new(name, [], accounts, ex.Message); }
+#pragma warning restore MCPSDK001
 	}
 
 
 	/// <summary>Sends a message to the selected Copilot model in a text-only session.</summary>
+	/// <param name="account">Name of the account, an empty string for the default account of the runtime.</param>
 	/// <param name="model">Selected Copilot model ID.</param>
 	/// <param name="prompt">Text to send to the model.</param>
 	/// <param name="duration">Time allowed to finish the request.</param>
 	/// <param name="token">Cancellation token.</param>
 	/// <returns>Returns the assistant's text, or NULL if no text was returned.</returns>
-	internal static async Task<string?> _CompleteAsync(string model, string prompt, TimeSpan duration, CancellationToken token)
+	internal static async Task<string?> _CompleteAsync(string account, string model, string prompt, TimeSpan duration, CancellationToken token)
 	{
 		if(string.IsNullOrWhiteSpace(model)) { throw new InvalidOperationException("A model name is required."); }
 		using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
 		timeout.CancelAfter(duration);
 		await using CopilotClient client = _CreateClient();
 		await client.StartAsync(timeout.Token).ConfigureAwait(false);
-		if(!(await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false)).IsAuthenticated)
-		{
-			throw new _SignInRequiredException();
-		}
-		await using CopilotSession session = await client.CreateSessionAsync(_Session(model), timeout.Token).ConfigureAwait(false);
+#pragma warning disable MCPSDK001
+		AccountAllUsers? user = await _FindAccountAsync(client, account, timeout.Token).ConfigureAwait(false);
+#pragma warning restore MCPSDK001
+		await using CopilotSession session = await _CreateSessionAsync(client, _Session(model), user, timeout.Token).ConfigureAwait(false);
 		string? error = null;
 		using IDisposable subscription = session.On<SessionErrorEvent>(e => error = e.Data.Message);
 		AssistantMessageEvent? answer = await session.SendAndWaitAsync(new MessageOptions { Prompt = prompt }, duration, cancellationToken: timeout.Token)
@@ -204,6 +296,15 @@ internal static class _Copilot
 		if(!string.IsNullOrWhiteSpace(error)) { throw new InvalidOperationException(error); }
 		return answer?.Data.Content;
 	}
+
+
+
+	/// <summary>This class describes the account that is used and the other ones that are signed in.</summary>
+	/// <param name="_Login">Name of the account, NULL if sign-in is required, an empty string if the name is unknown.</param>
+	/// <param name="_Models">Model IDs that are available to the account.</param>
+	/// <param name="_Accounts">Names of all accounts that are signed in.</param>
+	/// <param name="_Error">Reason why the models of the account could not be loaded, NULL if they were. Another account can still be selected.</param>
+	internal sealed record class _Connection(string? _Login, string[] _Models, string[] _Accounts, string? _Error = null);
 
 
 

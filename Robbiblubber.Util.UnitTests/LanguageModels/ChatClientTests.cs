@@ -249,6 +249,28 @@ public class ChatClientTests
 	}
 
 
+	/// <summary>Accounts are named after the user, with the host if it is not GitHub.com.</summary>
+	[Test]
+	public void Copilot_AccountName()
+	{
+		Assert.That(_Copilot._AccountName("octocat", "https://github.com"), Is.EqualTo("octocat"));
+		Assert.That(_Copilot._AccountName("octocat", null), Is.EqualTo("octocat"));
+		Assert.That(_Copilot._AccountName("octocat", "https://example.ghe.com"), Is.EqualTo("octocat@example.ghe.com"));
+		Assert.That(_Copilot._AccountName(null, "https://github.com"), Is.Empty);
+	}
+
+
+	/// <summary>The sign-in page lets the user choose an account.</summary>
+	[Test]
+	public void Copilot_AccountPicker()
+	{
+		Uri address = _Copilot._WithAccountPicker(new Uri("https://github.com/login/oauth/authorize?client_id=x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcallback&scope=a%2Bb"));
+
+		Assert.That(address.AbsoluteUri, Is.EqualTo("https://github.com/login/oauth/authorize?client_id=x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcallback&scope=a%2Bb&prompt=select_account"));
+		Assert.That(_Copilot._WithAccountPicker(address), Is.EqualTo(address));
+	}
+
+
 	/// <summary>A request that continues the known conversation sends only the new user messages.</summary>
 	[Test]
 	public void Copilot_Continuation()

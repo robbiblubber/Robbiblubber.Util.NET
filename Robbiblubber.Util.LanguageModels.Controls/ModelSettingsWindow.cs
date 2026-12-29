@@ -48,6 +48,12 @@ public sealed class ModelSettingsWindow: Form
 	/// <summary>Starts the Copilot browser authorization.</summary>
 	private readonly LinkLabel _LinkCopilot = new() { AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(5, 9, 3, 5) };
 
+	/// <summary>Account label.</summary>
+	private readonly Label _LabelAccount = new();
+
+	/// <summary>Copilot accounts that are signed in.</summary>
+	private readonly ComboBox _CboAccount = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+
 	/// <summary>Current Copilot account, or null until signed in.</summary>
 	private string? _CopilotLogin;
 
@@ -108,10 +114,10 @@ public sealed class ModelSettingsWindow: Form
 		AutoScaleMode = AutoScaleMode.Dpi;
 		ClientSize = new Size(600, 260);
 		MinimumSize = SizeFromClientSize(new Size(575, 250));
-		TableLayoutPanel layout = new() { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 7 };
+		TableLayoutPanel layout = new() { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 8 };
 		layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 		layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-		for(int i = 0; i < 5; i++) { layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); }
+		for(int i = 0; i < 6; i++) { layout.RowStyles.Add(new RowStyle(SizeType.AutoSize)); }
 		layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 		layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 		Controls.Add(layout);
@@ -121,10 +127,11 @@ public sealed class ModelSettingsWindow: Form
 		_AddRow(layout, 1, _LabelEndpoint, _T("endpoint", "Base address"), _TextEndpoint);
 		_AddRow(layout, 2, _LabelKey, _T("key", "API key (optional)"), _TextKey);
 		_LinkCopilot.Text = _T("copilot.signin", "Sign in with GitHub…");
-		layout.Controls.Add(_LinkCopilot, 1, 3);
-		_AddRow(layout, 4, new Label(), _T("model", "Model"), _CboModel);
+		_AddRow(layout, 3, _LabelAccount, _T("copilot.user", "Account"), _CboAccount);
+		layout.Controls.Add(_LinkCopilot, 1, 4);
+		_AddRow(layout, 5, new Label(), _T("model", "Model"), _CboModel);
 
-		layout.Controls.Add(_LabelStatus, 0, 5);
+		layout.Controls.Add(_LabelStatus, 0, 6);
 		layout.SetColumnSpan(_LabelStatus, 2);
 
 		FlowLayoutPanel buttons = new() { Dock = DockStyle.Fill, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
@@ -132,7 +139,7 @@ public sealed class ModelSettingsWindow: Form
 		_ButtonCancel.Text = _T("cancel", "Cancel");
 		_ButtonTest.Text = _T("test", "Test Model");
 		buttons.Controls.AddRange([_ButtonCancel, _ButtonOK, _ButtonTest]);
-		layout.Controls.Add(buttons, 0, 6);
+		layout.Controls.Add(buttons, 0, 7);
 		layout.SetColumnSpan(buttons, 2);
 		AcceptButton = _ButtonOK;
 		CancelButton = _ButtonCancel;
@@ -142,6 +149,7 @@ public sealed class ModelSettingsWindow: Form
 		_CboModel.DropDown += _CboModel_DropDown;
 		_CboModel.TextChanged += _CboModel_TextChanged;
 		_CboProvider.SelectedIndexChanged += _CboProvider_SelectedIndexChanged;
+		_CboAccount.SelectedIndexChanged += _CboAccount_SelectedIndexChanged;
 		_TextEndpoint.TextChanged += _TextEndpoint_TextChanged;
 		_TextKey.TextChanged += _TextKey_TextChanged;
 		_LinkCopilot.LinkClicked += _LinkCopilot_LinkClicked;
@@ -249,6 +257,7 @@ public sealed class ModelSettingsWindow: Form
 		_LabelEndpoint.Visible = _TextEndpoint.Visible = !copilot;
 		_LabelKey.Visible = _TextKey.Visible = http;
 		_CopilotLogin = null;
+		_ShowAccounts([]);
 		_ResetChoices();
 		_CboModel.Text = _Configuration.Model;
 		_UpdateCredentials();
@@ -270,11 +279,15 @@ public sealed class ModelSettingsWindow: Form
 	{
 		_ShowingTestStatus = false;
 		bool copilot = _Configuration.Provider == ModelProvider.GITHUB_COPILOT;
-		_LinkCopilot.Visible = copilot && _CopilotLogin == null;
+		_LinkCopilot.Text = ((_CboAccount.Items.Count > 0) ? _T("copilot.other", "Sign in with another account…") : _T("copilot.signin", "Sign in with GitHub…"));
+		_LinkCopilot.Visible = copilot;
+		_LabelAccount.Visible = _CboAccount.Visible = copilot && (_CboAccount.Items.Count > 0);
 		if(copilot)
 		{
 			_LabelStatus.Text = _CopilotLogin switch
 			{
+				null when(_Configuration.CopilotAccount.Length > 0) =>
+					_T("copilot.missing", "The account $USER is not signed in. Select another account or sign in.").Replace("$USER", _Configuration.CopilotAccount),
 				null => _T("copilot.required", "Sign in with GitHub to load the Copilot models available to your account."),
 				"" => _T("copilot.connected", "Signed in to GitHub Copilot."),
 				_ => _T("copilot.account", "Signed in to GitHub Copilot as $USER.").Replace("$USER", _CopilotLogin)
@@ -347,7 +360,7 @@ public sealed class ModelSettingsWindow: Form
 		using CancellationTokenSource operation = new();
 		_Operation = operation;
 		UseWaitCursor = true;
-		_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = false;
+		_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = _CboAccount.Enabled = false;
 		_ButtonOK.Enabled = _ButtonTest.Enabled = false;
 		_ButtonCancel.Text = _T("stop", "Stop");
 		_LabelStatus.Text = _T("working", "Connecting…");
@@ -363,7 +376,7 @@ public sealed class ModelSettingsWindow: Form
 		{
 			_Operation = null;
 			UseWaitCursor = false;
-			_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = true;
+			_CboProvider.Enabled = _TextEndpoint.Enabled = _TextKey.Enabled = _CboModel.Enabled = _LinkCopilot.Enabled = _CboAccount.Enabled = true;
 			_ButtonOK.Enabled = _ButtonTest.Enabled = true;
 			_ButtonCancel.Enabled = true;
 			_ButtonCancel.Text = _T("cancel", "Cancel");
@@ -433,6 +446,20 @@ public sealed class ModelSettingsWindow: Form
 		_LabelStatus.Text = _T("offline", "Ollama is started or installed when you save Settings.");
 	}
 
+	/// <summary>Shows the Copilot accounts that are signed in.</summary>
+	/// <param name="accounts">Names of the accounts.</param>
+	private void _ShowAccounts(IReadOnlyList<string> accounts)
+	{
+		bool loading = _Loading;
+
+		_Loading = true;
+		_CboAccount.Items.Clear();
+		foreach(string i in accounts) { _CboAccount.Items.Add(i); }
+		_CboAccount.SelectedIndex = accounts.ToList().FindIndex(m => m.Equals(_CopilotLogin, StringComparison.OrdinalIgnoreCase));
+		_Loading = loading;
+	}
+
+
 	/// <summary>Refreshes Copilot account and model information, optionally starting browser authorization.</summary>
 	/// <param name="signIn">Whether the user requested sign-in.</param>
 	/// <param name="token">Cancellation token.</param>
@@ -443,22 +470,29 @@ public sealed class ModelSettingsWindow: Form
 		if(signIn) { _LabelStatus.Text = _T("copilot.browser", "Finish signing in in your browser, then return here."); }
 		try
 		{
-			var account = await _Copilot._ConnectAsync(openBrowser, token);
-			_CopilotLogin = account?._Login;
-			if(account is { } signedIn)
+			_Copilot._Connection account = await _Copilot._ConnectAsync(_Configuration.CopilotAccount, openBrowser, token);
+			_CopilotLogin = account._Login;
+			if(signIn && !string.IsNullOrEmpty(_CopilotLogin)) { _Configuration.CopilotAccount = _CopilotLogin; }
+			_ShowAccounts(account._Accounts);
+			if(_CopilotLogin != null)
 			{
-				_ShowModels(signedIn._Models);
+				_ShowModels(account._Models);
 			}
 			else
 			{
 				_ResetChoices();
 			}
 			_UpdateCredentials();
-			if(account is { } available)
+			if((_CopilotLogin != null) && (account._Error != null))
 			{
-				_LabelStatus.Text += " " + (available._Models.Length == 0 ?
+				_LabelStatus.Text += " " + _T("copilot.failed", "The models could not be loaded.");
+				ThemedMessageBox.Show(this, account._Error, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+			else if(_CopilotLogin != null)
+			{
+				_LabelStatus.Text += " " + (account._Models.Length == 0 ?
 					_T("copilot.empty", "Your account has no available Copilot models. Check your Copilot access and organization settings.") :
-					_T("copilot.count", "Available models: $COUNT.").Replace("$COUNT", available._Models.Length.ToString(CultureInfo.CurrentCulture)));
+					_T("copilot.count", "Available models: $COUNT.").Replace("$COUNT", account._Models.Length.ToString(CultureInfo.CurrentCulture)));
 			}
 		}
 		catch(OperationCanceledException) when(!token.IsCancellationRequested)
@@ -567,6 +601,17 @@ public sealed class ModelSettingsWindow: Form
 		_ShowProfile();
 		await _RefreshProfileAsync();
 	}
+
+	/// <summary>Uses another Copilot account and loads its models.</summary>
+	/// <param name="sender">Sender.</param>
+	/// <param name="e">Event arguments.</param>
+	private async void _CboAccount_SelectedIndexChanged(object? sender, EventArgs e)
+	{
+		if(_Loading || (_CboAccount.SelectedIndex < 0)) { return; }
+		_Configuration.CopilotAccount = ((string) _CboAccount.SelectedItem!);
+		await _RefreshProfileAsync();
+	}
+
 
 	/// <summary>Signs in to GitHub Copilot without saving the model configuration.</summary>
 	/// <param name="sender">Sender.</param>

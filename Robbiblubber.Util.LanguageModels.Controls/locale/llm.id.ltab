@@ -13,9 +13,13 @@ data
     copilot.connected = Sudah masuk ke GitHub Copilot.;
     copilot.count = Model yang tersedia: $COUNT.;
     copilot.empty = Tidak ada model Copilot yang tersedia untuk akun Anda. Periksa akses Copilot dan pengaturan organisasi Anda.;
+    copilot.failed = Model tidak dapat dimuat.;
+    copilot.missing = Akun $USER belum masuk. Pilih akun lain atau masuk.;
+    copilot.other = Masuk dengan akun lain…;
     copilot.required = Masuk dengan GitHub untuk memuat model Copilot yang tersedia bagi akun Anda.;
     copilot.signin = Masuk dengan GitHub…;
     copilot.timeout = Waktu koneksi atau proses masuk ke Copilot habis.;
+    copilot.user = Akun;
     count = Terhubung. Jumlah model: $COUNT.;
     download = Untuk diunduh;
     downloading = Mengunduh Ollama…;

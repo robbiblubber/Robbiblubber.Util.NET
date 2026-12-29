@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Channels;
 
 using Microsoft.Copilot;
+using Microsoft.Copilot.Rpc;
 
 using Microsoft.Extensions.AI;
 
@@ -25,6 +26,10 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 	// private members                                                                                                  //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+	/// <summary>Name of the account, an empty string for the default account of the runtime.</summary>
+	private readonly string _Account;
+
+
 	/// <summary>Model ID.</summary>
 	private readonly string _Model;
 
@@ -39,6 +44,12 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 
 	/// <summary>Copilot client, NULL until the first request.</summary>
 	private CopilotClient? _Client = null;
+
+
+#pragma warning disable MCPSDK001
+	/// <summary>Account of the current client, NULL for the default account of the runtime.</summary>
+	private AccountAllUsers? _User = null;
+#pragma warning restore MCPSDK001
 
 
 	/// <summary>Current session, NULL if there is none.</summary>
@@ -67,10 +78,12 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Creates a new instance of this class.</summary>
+	/// <param name="account">Name of the account, an empty string for the default account of the runtime.</param>
 	/// <param name="model">Model ID.</param>
-	internal _CopilotChatClient(string model)
+	internal _CopilotChatClient(string account, string model)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(model);
+		_Account = account;
 		_Model = model;
 		_Metadata = new("github-copilot", null, model);
 	}
@@ -174,7 +187,7 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 			using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 			timeout.CancelAfter(TimeSpan.FromSeconds(30));
 			await client.StartAsync(timeout.Token).ConfigureAwait(false);
-			if(!(await client.GetAuthStatusAsync(timeout.Token).ConfigureAwait(false)).IsAuthenticated) { throw new _Copilot._SignInRequiredException(); }
+			_User = await _Copilot._FindAccountAsync(client, _Account, timeout.Token).ConfigureAwait(false);
 		}
 		catch
 		{
@@ -244,9 +257,9 @@ internal sealed class _CopilotChatClient: IChatClient, IAsyncDisposable
 			if(continuation is null)
 			{
 				await _CloseSessionAsync().ConfigureAwait(false);
-				_Session = await client.CreateSessionAsync(_Copilot._ChatSession((string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId), instructions,
-																					 tools.Select(m => (AIFunction) new _Tool(this, m)).ToArray()),
-														   cancellationToken).ConfigureAwait(false);
+				_Session = await _Copilot._CreateSessionAsync(client, _Copilot._ChatSession((string.IsNullOrWhiteSpace(options?.ModelId) ? _Model : options.ModelId), instructions,
+																							 tools.Select(m => (AIFunction) new _Tool(this, m)).ToArray()),
+															  _User, cancellationToken).ConfigureAwait(false);
 				_SessionKey = key;
 				prompt = _GetStartPrompt(transcript);
 			}

@@ -101,7 +101,9 @@ remain unavailable. Dispose the client to stop the Copilot runtime.
 
 The Copilot profile uses **`ModelApiType.GITHUB_COPILOT`** and has no HTTP base
 address. The settings file contains the provider and model ID. The Copilot
-runtime stores the current user's sign-in in its credential store.
+runtime stores the current user's sign-ins in its credential store. Several
+accounts can be signed in; **`CopilotAccount`** selects one by its GitHub user
+name. If it is empty, the default account of the runtime is used.
 Use **`CompleteWithCopilotAsync`** on the loaded configuration to send a text
 prompt, or **`TestAsync`** for the fixed test message.
 Update applications that use the same shared settings before selecting Copilot

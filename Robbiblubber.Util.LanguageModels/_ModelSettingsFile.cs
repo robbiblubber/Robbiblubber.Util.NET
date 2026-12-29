@@ -112,6 +112,7 @@ internal static class _ModelSettingsFile
 		configuration.ApiAddress = content["api/address"].Value ?? configuration.ApiAddress;
 		configuration.ApiModel = content["api/model"].Value ?? configuration.ApiModel;
 		configuration.CopilotModel = content["copilot/model"].Value ?? configuration.CopilotModel;
+		configuration.CopilotAccount = content["copilot/account"].Value ?? configuration.CopilotAccount;
 		if(encrypted) { configuration.ApiKey = content["api/key"].Value ?? configuration.ApiKey; }
 		else if(content["api/key-dpapi"].Value is string protectedKey && protectedKey.Length > 0)
 		{
@@ -229,6 +230,7 @@ internal static class _ModelSettingsFile
 		content.Set("api/address", configuration.ApiAddress);
 		content.Set("api/model", configuration.ApiModel);
 		if(configuration.CopilotModel.Length > 0) { content.Set("copilot/model", configuration.CopilotModel); }
+		if(configuration.CopilotAccount.Length > 0) { content.Set("copilot/account", configuration.CopilotAccount); }
 		if(password != null)
 		{
 			content.Set("api/key", configuration.ApiKey);

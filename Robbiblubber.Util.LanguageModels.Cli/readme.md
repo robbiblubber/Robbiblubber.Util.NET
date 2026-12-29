@@ -45,9 +45,10 @@ Tools read their file with
 | Command | Description |
 |---------|-------------|
 | `show` | Shows the file, the provider, address, model, API key (masked) and the status (default). |
-| `set` | Changes the settings: `--provider` (`ollama`, `openai`, `copilot`), `--address`, `--model`, `--key`, `--no-key`, `--password`, `--no-password`. |
+| `set` | Changes the settings: `--provider` (`ollama`, `openai`, `copilot`), `--address`, `--account`, `--model`, `--key`, `--no-key`, `--password`, `--no-password`. |
 | `models` | Lists the models of the provider; `*` marks the selected one, `(download)` models that a local Ollama does not have yet. |
-| `signin` | Signs in to GitHub Copilot in the browser. |
+| `accounts` | Lists the GitHub Copilot accounts that are signed in; `*` marks the one that is used. |
+| `signin` | Signs in to GitHub Copilot in the browser. Further accounts can be added. |
 | `prepare` | Installs and starts a local Ollama and downloads the selected model. |
 | `test` | Sends a test message to the model. |
 | `password [--remove]` | Sets, changes or removes the password of the file. |
@@ -55,7 +56,8 @@ Tools read their file with
 | `path` | Prints the file of the scope. |
 
 `--address` sets the Ollama server for Ollama and the API base address for
-OpenAI-compatible APIs. Exit codes: `0` success, `1` settings not usable or
+OpenAI-compatible APIs. `--account` selects a GitHub Copilot account by its user
+name; `--account ""` returns to the default account. Exit codes: `0` success, `1` settings not usable or
 test failed, `2` error.
 
 
@@ -77,6 +79,7 @@ terminal.
 llmcfg show
 llmcfg set -p openai -a https://api.openai.com/v1/ -m gpt-4.1-mini -k - --password
 llmcfg --tool docw set --provider copilot --model gpt-5-mini
+llmcfg --tool docw set --account octocat
 llmcfg --tool docw models
 llmcfg --tool docw reset
 llmcfg --file "%APPDATA%\robbiblubber.org\Localization Editor\led.models" show

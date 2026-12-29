@@ -258,6 +258,10 @@ public sealed class ModelConfiguration
 	/// <summary>Gets or sets the selected GitHub Copilot model ID.</summary>
 	public string CopilotModel { get; set; } = string.Empty;
 
+	/// <summary>Gets or sets the GitHub user name of the Copilot account, an empty string for the default account of the Copilot runtime.</summary>
+	/// <remarks>Several accounts can be signed in at the same time. For a host other than GitHub.com, the name is followed by "@" and the host.</remarks>
+	public string CopilotAccount { get; set; } = string.Empty;
+
 
 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -433,13 +437,13 @@ public sealed class ModelConfiguration
 	{
 		if(Provider != ModelProvider.GITHUB_COPILOT) { return await _ModelTest._RunAsync(this, cancellationToken).ConfigureAwait(false); }
 
-		string? text = await _Copilot._CompleteAsync(CopilotModel, "Reply with the single word OK.", TimeSpan.FromSeconds(60),
+		string? text = await _Copilot._CompleteAsync(CopilotAccount, CopilotModel, "Reply with the single word OK.", TimeSpan.FromSeconds(60),
 												   cancellationToken).ConfigureAwait(false);
 		return !string.IsNullOrWhiteSpace(text);
 	}
 
 
-	/// <summary>Sends one text prompt to GitHub Copilot using the selected model and the current user's sign-in.</summary>
+	/// <summary>Sends one text prompt to GitHub Copilot using the selected model and account.</summary>
 	/// <param name="prompt">Prompt to send.</param>
 	/// <param name="cancellationToken">Cancellation token.</param>
 	/// <returns>Returns the assistant's text, or NULL if no text was returned.</returns>
@@ -447,7 +451,7 @@ public sealed class ModelConfiguration
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(prompt);
 		if(Provider != ModelProvider.GITHUB_COPILOT) { throw new InvalidOperationException("Select GitHub Copilot as the model provider."); }
-		return _Copilot._CompleteAsync(CopilotModel, prompt, TimeSpan.FromMinutes(5), cancellationToken);
+		return _Copilot._CompleteAsync(CopilotAccount, CopilotModel, prompt, TimeSpan.FromMinutes(5), cancellationToken);
 	}
 
 
@@ -480,7 +484,7 @@ public sealed class ModelConfiguration
 	{
 		if(!Enum.IsDefined(Provider)) { throw new InvalidOperationException("Select a supported model provider."); }
 		if(string.IsNullOrWhiteSpace(Model)) { throw new InvalidOperationException("A model name is required."); }
-		if(Provider == ModelProvider.GITHUB_COPILOT) { return new _CopilotChatClient(CopilotModel); }
+		if(Provider == ModelProvider.GITHUB_COPILOT) { return new _CopilotChatClient(CopilotAccount, CopilotModel); }
 		return new _OpenAiChatClient(this);
 	}
 }

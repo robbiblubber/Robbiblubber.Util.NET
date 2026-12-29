@@ -72,9 +72,15 @@ if(dialog.ShowModal(this) == DialogResult.Ok)
 
 Select **GitHub Copilot** to list the models available to the current Copilot
 account. **Sign in with GitHub…** opens the GitHub.com sign-in in the default
-browser when needed. Choose a specific model ID to use the same model for
+browser. Choose a specific model ID to use the same model for
 subsequent runs. If the account offers `auto`, selecting it delegates model
 selection to Copilot.
+
+Several accounts can be signed in at the same time, for example one from work
+and one from university. **Account** selects the one that is used;
+**Sign in with another account…** adds one. The selection is saved with the
+settings of the application and does not change the account of other programs
+that use Copilot, such as the Copilot CLI.
 
 The model list of an API provider is loaded when the list is opened for the
 first time. Closing the dialog cancels a running test or load.

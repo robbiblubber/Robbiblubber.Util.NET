@@ -13,9 +13,13 @@ data
     copilot.connected = Signed in to GitHub Copilot.;
     copilot.count = Available models: $COUNT.;
     copilot.empty = Your account has no available Copilot models. Check your Copilot access and organization settings.;
+    copilot.failed = The models could not be loaded.;
+    copilot.missing = The account $USER is not signed in. Select another account or sign in.;
+    copilot.other = Sign in with another account…;
     copilot.required = Sign in with GitHub to load the Copilot models available to your account.;
     copilot.signin = Sign in with GitHub…;
     copilot.timeout = The Copilot connection or sign-in timed out.;
+    copilot.user = Account;
     count = Connected. Available models: $COUNT.;
     download = Download;
     downloading = Downloading Ollama…;

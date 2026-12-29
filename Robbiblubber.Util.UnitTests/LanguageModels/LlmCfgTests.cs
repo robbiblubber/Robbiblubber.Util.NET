@@ -128,6 +128,20 @@ public class LlmCfgTests
 	}
 
 
+	/// <summary>Tests selecting a Copilot account.</summary>
+	[Test]
+	public void CopilotAccount()
+	{
+		Assert.That(_Run(null, "set", "--provider", "copilot", "--model", "gpt-5").Out, Does.Contain("Account   default"));
+		Assert.That(_Run(null, "set", "--account", "octocat").Out, Does.Contain("Account   octocat"));
+		Assert.That(new ModelConfigurationFile(_Shared, false).Read().CopilotAccount, Is.EqualTo("octocat"));
+
+		Assert.That(_Run(null, "set", "--account", "").Out, Does.Contain("Account   default"));
+		Assert.That(new ModelConfigurationFile(_Shared, false).Read().CopilotAccount, Is.Empty);
+		Assert.That(_Run(null, "set", "--provider", "ollama", "--account", "octocat").Error, Does.Contain("Only GitHub Copilot has accounts"));
+	}
+
+
 	/// <summary>Tests that application files fall back to the shared settings and start from them.</summary>
 	[Test]
 	public void Fallback()

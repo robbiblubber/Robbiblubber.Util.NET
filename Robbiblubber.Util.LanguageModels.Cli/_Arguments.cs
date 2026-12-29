@@ -10,7 +10,7 @@ internal sealed class _Arguments
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	/// <summary>Options that take a value, by long name.</summary>
-	private static readonly string[] _VALUE_OPTIONS = ["tool", "file", "provider", "address", "model", "key"];
+	private static readonly string[] _VALUE_OPTIONS = ["tool", "file", "provider", "address", "account", "model", "key"];
 
 	/// <summary>Short option names.</summary>
 	private static readonly Dictionary<string, string> _SHORT = new(StringComparer.Ordinal)

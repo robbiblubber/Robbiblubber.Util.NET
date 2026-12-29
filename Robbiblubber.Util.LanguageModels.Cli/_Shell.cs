@@ -32,13 +32,15 @@ internal sealed class _Shell
 		  set [options]            Changes the settings:
 		      --provider|-p <P>      ollama, openai (OpenAI-compatible API) or copilot (GitHub Copilot).
 		      --address|-a <URL>     Ollama server or API base address of the provider.
+		      --account <USER>       GitHub user name of the Copilot account ("" for the default account).
 		      --model|-m <MODEL>     Model ID.
 		      --key|-k <KEY>         API key; "-" reads it from the terminal or the standard input.
 		      --no-key               Removes the API key.
 		      --password             Protects the file with a new password (asked twice).
 		      --no-password          Removes the password protection.
 		  models                   Lists the models of the provider (* marks the selected one).
-		  signin                   Signs in to GitHub Copilot in the browser.
+		  accounts                 Lists the GitHub Copilot accounts that are signed in (* marks the one that is used).
+		  signin                   Signs in to GitHub Copilot in the browser. Further accounts can be added.
 		  prepare                  Installs and starts a local Ollama and downloads the model.
 		  test                     Sends a test message to the model.
 		  password [--remove]      Sets, changes or removes the password of the file.
@@ -261,6 +263,7 @@ internal sealed class _Shell
 		_Out.WriteLine($"Provider  {_ProviderName(configuration.Provider)}");
 		if(configuration.Provider == ModelProvider.OLLAMA) { _Out.WriteLine($"Address   {configuration.OllamaAddress}"); }
 		else if(configuration.Provider == ModelProvider.OPENAI_COMPATIBLE) { _Out.WriteLine($"Address   {configuration.ApiAddress}"); }
+		if(configuration.Provider == ModelProvider.GITHUB_COPILOT) { _Out.WriteLine($"Account   {((configuration.CopilotAccount.Length == 0) ? "default" : configuration.CopilotAccount)}"); }
 		_Out.WriteLine($"Model     {((configuration.Model.Length == 0) ? "-" : configuration.Model)}");
 		if(configuration.Provider == ModelProvider.OPENAI_COMPATIBLE) { _Out.WriteLine($"API key   {_Mask(configuration.ApiKey)}"); }
 		_Out.WriteLine($"Status    {_IssueText(rval.Issue)}");
@@ -316,7 +319,7 @@ internal sealed class _Shell
 		string? password;
 		string? key = args.Get("key");
 
-		args.Allow("tool", "file", "provider", "address", "model", "key", "no-key", "password", "no-password");
+		args.Allow("tool", "file", "provider", "address", "account", "model", "key", "no-key", "password", "no-password");
 		if(!args.Names.Any(m => (m != "tool") && (m != "file"))) { throw new _UsageException("Give at least one setting, e.g. --provider, --model or --key."); }
 		if((key is not null) && args.Has("no-key")) { throw new _UsageException("Use either --key or --no-key."); }
 		if(args.Has("password") && args.Has("no-password")) { throw new _UsageException("Use either --password or --no-password."); }
@@ -333,6 +336,11 @@ internal sealed class _Shell
 				case ModelProvider.GITHUB_COPILOT: throw new _UsageException("GitHub Copilot has no address.");
 				default:                           configuration.ApiAddress = address.Trim(); break;
 			}
+		}
+		if(args.Get("account") is string account)
+		{
+			if(configuration.Provider != ModelProvider.GITHUB_COPILOT) { throw new _UsageException("Only GitHub Copilot has accounts."); }
+			configuration.CopilotAccount = account.Trim();
 		}
 		if(args.Get("model") is string model)
 		{
@@ -419,10 +427,11 @@ internal sealed class _Shell
 		switch(configuration.Provider)
 		{
 			case ModelProvider.GITHUB_COPILOT:
-				(string _Login, string[] _Models)? account = await _Copilot._ConnectAsync(null, token);
-				if(account is null) { _Error.WriteLine("Not signed in to GitHub Copilot. Run llmcfg signin."); return 1; }
-				if(account.Value._Login.Length > 0) { _Out.WriteLine($"Signed in as {account.Value._Login}."); }
-				models = account.Value._Models;
+				_Copilot._Connection account = await _Copilot._ConnectAsync(configuration.CopilotAccount, null, token);
+				if(account._Login is null) { return _NotSignedIn(configuration.CopilotAccount); }
+				if(account._Login.Length > 0) { _Out.WriteLine($"Signed in as {account._Login}."); }
+				if(account._Error is not null) { _Error.WriteLine($"The models could not be loaded: {account._Error}"); return 1; }
+				models = account._Models;
 				break;
 			case ModelProvider.OLLAMA when ModelConfiguration._IsLocalOllama(configuration.OllamaAddress):
 				OllamaConnection? connection = await new OllamaSetup(new Uri(configuration.OllamaAddress)).TryConnectAsync(token);
@@ -449,23 +458,57 @@ internal sealed class _Shell
 	}
 
 
+	/// <summary>Reports that an account is not signed in.</summary>
+	/// <param name="account">Name of the account, an empty string for the default account.</param>
+	/// <returns>Returns the exit code.</returns>
+	private int _NotSignedIn(string account)
+	{
+		_Error.WriteLine((account.Length == 0) ? "Not signed in to GitHub Copilot. Run llmcfg signin." :
+												 $"The account {account} is not signed in to GitHub Copilot. Run llmcfg signin, or select one of llmcfg accounts.");
+		return 1;
+	}
+
+
+	/// <summary>Lists the GitHub Copilot accounts.</summary>
+	/// <param name="args">Arguments.</param>
+	/// <param name="token">Cancellation token.</param>
+	/// <returns>Returns the exit code.</returns>
+	private async Task<int> _Accounts(_Arguments args, CancellationToken token)
+	{
+		(ModelConfiguration configuration, _) = _Effective(args);
+		_Copilot._Connection connection;
+
+		args.Allow("tool", "file");
+		connection = await _Copilot._ConnectAsync(configuration.CopilotAccount, null, token);
+		foreach(string i in connection._Accounts)
+		{
+			_Out.WriteLine((i.Equals(connection._Login, StringComparison.OrdinalIgnoreCase) ? "* " : "  ") + i);
+		}
+		return ((connection._Login is null) ? _NotSignedIn(configuration.CopilotAccount) : 0);
+	}
+
+
 	/// <summary>Signs in to GitHub Copilot.</summary>
 	/// <param name="args">Arguments.</param>
 	/// <param name="token">Cancellation token.</param>
 	/// <returns>Returns the exit code.</returns>
 	private async Task<int> _SignIn(_Arguments args, CancellationToken token)
 	{
-		(string _Login, string[] _Models)? account;
+		_Copilot._Connection account;
 
 		args.Allow("tool", "file");
-		account = await _Copilot._ConnectAsync(m =>
+		account = await _Copilot._ConnectAsync(string.Empty, m =>
 		{
 			_Out.WriteLine($"Open this page to sign in: {m.AbsoluteUri}");
 			_Input.OpenBrowser(m);
 		}, token);
 
-		if(account is null) { _Error.WriteLine("The sign-in was not completed."); return 1; }
-		_Out.WriteLine((account.Value._Login.Length > 0) ? $"Signed in to GitHub Copilot as {account.Value._Login}." : "Signed in to GitHub Copilot.");
+		if(account._Login is null) { _Error.WriteLine("The sign-in was not completed."); return 1; }
+		_Out.WriteLine((account._Login.Length > 0) ? $"Signed in to GitHub Copilot as {account._Login}." : "Signed in to GitHub Copilot.");
+		if((account._Accounts.Length > 1) && (account._Login.Length > 0))
+		{
+			_Out.WriteLine($"To use this account: llmcfg {((_ScopeOption(args).Length > 0) ? (_ScopeOption(args) + " ") : string.Empty)}set --provider copilot --account {account._Login}");
+		}
 		return 0;
 	}
 
@@ -545,6 +588,7 @@ internal sealed class _Shell
 				case "reset":    return _Reset(a);
 				case "path":     a.Allow("tool", "file"); _Out.WriteLine(_Scope(a).Path); return 0;
 				case "models":   return await _Models(a, token);
+				case "accounts": return await _Accounts(a, token);
 				case "signin":   return await _SignIn(a, token);
 				case "prepare":  return await _Prepare(a, token);
 				case "test":     return await _Test(a, token);
