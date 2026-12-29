@@ -410,6 +410,114 @@ public sealed class ModelSettingsWindow: Dialog<DialogResult>
 	}
 
 
+	/// <summary>Prepares the selected Ollama model: starts or installs a local Ollama and downloads the model if it is missing.</summary>
+	/// <param name="test">True if the model is tested afterwards, false if the settings are accepted. They can be accepted despite an error.</param>
+	/// <returns>Returns true to continue, false if the user cancelled or a model to test could not be prepared.</returns>
+	private async Task<bool> _PrepareAsync(bool test)
+	{
+		bool rval = false;
+		string? error = null;
+
+		await _RunAsync(async token =>
+		{
+			try
+			{
+				await _Configuration.PrepareAsync(m =>
+				{
+					// Queued messages can arrive after the operation has ended.
+					if(_Operation != null && _Operation.Token == token && !token.IsCancellationRequested) { _LabelStatus.Text = m; }
+				}, _LookUp, token);
+				token.ThrowIfCancellationRequested();
+				rval = true;
+			}
+			catch(Exception) when(token.IsCancellationRequested) { throw new OperationCanceledException(token); }
+			catch(Exception ex)
+			{
+				_LabelStatus.Text = _T("failed", "The operation failed.");
+				error = ex.Message;
+			}
+		});
+		if(error == null || IsDisposed) { return rval; }
+		if(test)
+		{
+			ThemedMessageBox.Show(this, error, Title, MessageBoxButtons.OK, MessageBoxType.Warning);
+			return false;
+		}
+
+		return ThemedMessageBox.Show(this, _T("prepare.failed", "The model could not be prepared: $ERROR\n\nUse these settings anyway?").Replace("$ERROR", error), Title,
+									 MessageBoxButtons.YesNo, MessageBoxType.Warning, MessageBoxDefaultButton.No) == DialogResult.Yes;
+	}
+
+
+	/// <summary>Sends a test message to the selected model and shows the result.</summary>
+	/// <returns>Returns null, or the question whether to prepare the model if a local Ollama or its model is not available.</returns>
+	private async Task<string?> _TestAsync()
+	{
+		string? rval = null;
+
+		await _RunAsync(async token =>
+		{
+			_LabelStatus.Text = _T("test.running", "Sending a short test message…");
+			try
+			{
+				bool hasText = await _Configuration.TestAsync(token);
+				_LabelStatus.Text = hasText ? _T("test.ok", "The model returned a response.") :
+											  _T("test.empty", "The model responded but returned no text for the test message.");
+			}
+			catch(_ModelRequestException ex)
+			{
+				_LabelStatus.Text = _T("failed", "The operation failed.");
+				ThemedMessageBox.Show(this, _BadRequestMessage(ex), Title, MessageBoxButtons.OK, MessageBoxType.Warning);
+			}
+			catch(_Copilot._SignInRequiredException)
+			{
+				_CopilotLogin = null;
+				_ResetChoices();
+				_UpdateCredentials();
+			}
+			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.Unauthorized)
+			{
+				_LabelStatus.Text = _AuthenticationMessage();
+			}
+			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.Forbidden)
+			{
+				_LabelStatus.Text = _T("test.forbidden", "The provider denied access to chat or to this model.");
+			}
+			catch(_ModelLimitException ex)
+			{
+				_LabelStatus.Text = _LimitMessage(ex);
+			}
+			catch(HttpRequestException ex) when(_Configuration.UseOllama &&
+				 ModelConfiguration._IsLocalOllama(_Configuration.OllamaAddress) &&
+				 (ex.StatusCode == HttpStatusCode.NotFound ||
+				  ex.HttpRequestError == HttpRequestError.ConnectionError))
+			{
+				rval = ex.StatusCode == HttpStatusCode.NotFound ?
+					_T("test.download", "The model “$MODEL” is not installed. Download it now?").Replace("$MODEL", _Configuration.OllamaModel) :
+					_T("test.start", "Ollama is not running. Start it now, and download the model if it is missing?");
+				_LabelStatus.Text = _T("test.local.unavailable", "Ollama is not running or the model is not installed. OK starts Ollama and downloads the model; you can test it afterwards.");
+			}
+			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.NotFound)
+			{
+				_LabelStatus.Text = _T("test.notfound", "The provider could not find this model or chat endpoint. Check the model ID and base address.");
+			}
+			catch(OperationCanceledException) when(!token.IsCancellationRequested)
+			{
+				_LabelStatus.Text = _T("test.timeout", "The model test timed out.");
+			}
+			catch(TimeoutException) when(_Configuration.Provider == ModelProvider.GITHUB_COPILOT)
+			{
+				_LabelStatus.Text = _T("test.timeout", "The model test timed out.");
+			}
+			catch(Exception ex) when(_Configuration.Provider != ModelProvider.GITHUB_COPILOT && ex is (JsonException or InvalidDataException))
+			{
+				_LabelStatus.Text = _T("test.invalid", "The endpoint did not return an OpenAI-compatible chat response.");
+			}
+		});
+		return rval;
+	}
+
+
 	/// <summary>Replaces the model choices while preserving a manually entered model ID.</summary>
 	/// <param name="models">Available model IDs.</param>
 	/// <param name="selectFirst">Whether to select the first choice when the field is empty.</param>
@@ -460,7 +568,7 @@ public sealed class ModelSettingsWindow: Dialog<DialogResult>
 		token.ThrowIfCancellationRequested();
 		_Installed = connection.Models.Select(_ModelCatalog._ModelKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
 		_SetModelChoices(_ModelCatalog._Choices(connection.Models, recommendations));
-		_LabelStatus.Text = _T("choose", "Choose a model or enter its name. The selected model is prepared when you save Settings.");
+		_LabelStatus.Text = _T("choose", "Choose a model or enter its name. OK downloads a missing model.");
 	}
 
 
@@ -472,7 +580,7 @@ public sealed class ModelSettingsWindow: Dialog<DialogResult>
 		OllamaConnection? connection = await new OllamaSetup(new Uri(_Configuration.OllamaAddress)).TryConnectAsync(token);
 		if(connection != null) { await _ShowLocalAsync(connection, token); return; }
 		_ResetChoices();
-		_LabelStatus.Text = _T("offline", "Ollama is started or installed when you save Settings.");
+		_LabelStatus.Text = _T("offline", "Ollama is not running. OK starts it, or installs it if necessary, and downloads a missing model.");
 	}
 
 	/// <summary>Shows the Copilot accounts that are signed in.</summary>
@@ -688,7 +796,7 @@ public sealed class ModelSettingsWindow: Dialog<DialogResult>
 	}
 
 
-	/// <summary>Tests the selected model and shows the result without accepting or saving the draft.</summary>
+	/// <summary>Tests the selected model without accepting or saving the draft. Offers to download a missing local model first.</summary>
 	/// <param name="sender">Sender.</param>
 	/// <param name="e">Event arguments.</param>
 	private async void _ButtonTest_Click(object? sender, EventArgs e)
@@ -707,74 +815,31 @@ public sealed class ModelSettingsWindow: Dialog<DialogResult>
 			return;
 		}
 
-		await _RunAsync(async token =>
-		{
-			_LabelStatus.Text = _T("test.running", "Sending a short test message…");
-			try
-			{
-				bool hasText = await _Configuration.TestAsync(token);
-				_LabelStatus.Text = hasText ? _T("test.ok", "The model returned a response.") :
-											  _T("test.empty", "The model responded but returned no text for the test message.");
-			}
-			catch(_ModelRequestException ex)
-			{
-				_LabelStatus.Text = _T("failed", "The operation failed.");
-				ThemedMessageBox.Show(this, _BadRequestMessage(ex), Title, MessageBoxButtons.OK, MessageBoxType.Warning);
-			}
-			catch(_Copilot._SignInRequiredException)
-			{
-				_CopilotLogin = null;
-				_ResetChoices();
-				_UpdateCredentials();
-			}
-			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.Unauthorized)
-			{
-				_LabelStatus.Text = _AuthenticationMessage();
-			}
-			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.Forbidden)
-			{
-				_LabelStatus.Text = _T("test.forbidden", "The provider denied access to chat or to this model.");
-			}
-			catch(_ModelLimitException ex)
-			{
-				_LabelStatus.Text = _LimitMessage(ex);
-			}
-			catch(HttpRequestException ex) when(_Configuration.UseOllama &&
-				 ModelConfiguration._IsLocalOllama(_Configuration.OllamaAddress) &&
-				 (ex.StatusCode == HttpStatusCode.NotFound ||
-				  ex.HttpRequestError == HttpRequestError.ConnectionError))
-			{
-				_LabelStatus.Text = _T("test.local.unavailable", "If local Ollama or the model is missing, save Settings to prepare it and then try again.");
-			}
-			catch(HttpRequestException ex) when(ex.StatusCode == HttpStatusCode.NotFound)
-			{
-				_LabelStatus.Text = _T("test.notfound", "The provider could not find this model or chat endpoint. Check the model ID and base address.");
-			}
-			catch(OperationCanceledException) when(!token.IsCancellationRequested)
-			{
-				_LabelStatus.Text = _T("test.timeout", "The model test timed out.");
-			}
-			catch(TimeoutException) when(_Configuration.Provider == ModelProvider.GITHUB_COPILOT)
-			{
-				_LabelStatus.Text = _T("test.timeout", "The model test timed out.");
-			}
-			catch(Exception ex) when(_Configuration.Provider != ModelProvider.GITHUB_COPILOT && ex is (JsonException or InvalidDataException))
-			{
-				_LabelStatus.Text = _T("test.invalid", "The endpoint did not return an OpenAI-compatible chat response.");
-			}
-		});
+		string? question = await _TestAsync();
+		if(question == null || IsDisposed) { return; }
+		if(ThemedMessageBox.Show(this, question, Title, MessageBoxButtons.YesNo, MessageBoxType.Question) != DialogResult.Yes) { return; }
+		if(!await _PrepareAsync(true) || IsDisposed) { return; }
+
+		// The list shows the model as installed.
+		await _RunAsync(_RefreshLocalAsync);
+		if(IsDisposed) { return; }
+		_ShowingTestStatus = true;
+		await _TestAsync();
 	}
 
 
-	/// <summary>Returns the edited values to the owner without persisting or provisioning.</summary>
+	/// <summary>Prepares an Ollama model and returns the edited values to the owner without persisting them.</summary>
 	/// <param name="sender">Sender.</param>
 	/// <param name="e">Event arguments.</param>
-	private void _ButtonOK_Click(object? sender, EventArgs e)
+	private async void _ButtonOK_Click(object? sender, EventArgs e)
 	{
+		if(_Operation != null) { return; }
 		_ReadFields();
 		try
 		{
 			_Configuration._Validate();
+			if(_Configuration.UseOllama && !await _PrepareAsync(false)) { return; }
+			if(IsDisposed) { return; }
 			Configuration = _Configuration;
 			Close(DialogResult.Ok);
 		}

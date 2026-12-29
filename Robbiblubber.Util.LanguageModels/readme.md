@@ -68,7 +68,9 @@ base address and a Chat Completions deployment name as the model.
 Use **`PrepareAsync`** to prepare the model before accepting changed settings.
 With an HTTP loopback Ollama server root, preparation uses the running instance
 or starts or installs Ollama as needed. Ollama pulls a missing model into its
-own model directory. For an Ollama server on another host, the model dropdown
+own model directory. The dialog lists the installed models, the local models
+that Ollama recommends and a built-in selection of downloadable models; any
+other name can be entered. For an Ollama server on another host, the model dropdown
 lists its installed models and its administrator installs additional models.
 For an OpenAI-compatible provider, the dropdown requests its catalog. A known
 model ID can also be entered directly in the dialog.

@@ -6,7 +6,7 @@ data
     api.auth.rejected = Titik akhir menolak kunci API. Pastikan kunci berasal dari penyedia ini.;
     api.auth.required = Titik akhir ini memerlukan kunci API.;
     cancel = Batal;
-    choose = Pilih model atau masukkan namanya. Model yang dipilih akan disiapkan saat pengaturan disimpan.;
+    choose = Pilih model atau masukkan namanya. OK mengunduh model yang belum tersedia.;
     copilot = GitHub Copilot;
     copilot.account = Masuk ke GitHub Copilot sebagai $USER.;
     copilot.browser = Selesaikan proses masuk di peramban, lalu kembali ke sini.;
@@ -38,7 +38,7 @@ data
     local = Ollama;
     model = Model;
     model.remote.missing = “$MODEL” belum terpasang di server Ollama ini. Minta administrator memasangnya atau pilih model yang sudah tersedia.;
-    offline = Ollama akan dijalankan atau dipasang saat pengaturan disimpan.;
+    offline = Ollama tidak berjalan. OK akan menjalankan atau memasangnya dan mengunduh model yang belum tersedia.;
     ok = OK;
     password.confirm = Konfirmasi;
     password.create = Atur kata sandi;
@@ -48,6 +48,7 @@ data
     password.set.prompt = Atur kata sandi untuk “$FILE”.;
     password.unlock = Buka konfigurasi model;
     password.unlock.prompt = Masukkan kata sandi untuk “$FILE”.;
+    prepare.failed = Model tidak dapat disiapkan: $ERROR\n\nTetap gunakan pengaturan ini?;
     provider = Penyedia;
     remote = API kompatibel OpenAI;
     saving = Menyimpan konfigurasi…;
@@ -60,16 +61,18 @@ data
     test.azure.badrequest = Azure menolak permintaan chat (HTTP 400). Gunakan URL dasar /openai/v1/ dari sumber daya Anda dan deployment yang mendukung Chat Completions.;
     test.badrequest = Penyedia menolak permintaan chat (HTTP 400). Periksa alamat dasar dan model.;
     test.choose = Pilih model atau masukkan ID-nya terlebih dahulu.;
+    test.download = Model “$MODEL” belum terpasang. Unduh sekarang?;
     test.empty = Model merespons, tetapi tidak mengembalikan teks.;
     test.error.code = Kode penyedia: $CODE;
     test.error.parameter = Parameter: $PARAMETER;
     test.forbidden = Penyedia menolak akses ke chat atau model ini.;
     test.invalid = Titik akhir tidak mengembalikan respons chat yang kompatibel dengan OpenAI.;
     test.limit = Penyedia mengembalikan HTTP 429 tanpa rincian. Periksa akun API Anda atau coba lagi nanti.;
-    test.local.unavailable = Jika Ollama atau model belum tersedia secara lokal, simpan pengaturan terlebih dahulu lalu ulangi pengujian.;
+    test.local.unavailable = Ollama tidak berjalan atau model belum terpasang. OK menjalankan Ollama dan mengunduh model. Setelah itu model dapat diuji.;
     test.notfound = Penyedia tidak dapat menemukan model atau titik akhir chat ini. Periksa ID model dan alamat dasar.;
     test.ok = Model berhasil merespons.;
     test.running = Mengirim pesan uji singkat…;
+    test.start = Ollama tidak berjalan. Jalankan sekarang dan unduh model jika belum tersedia?;
     test.timeout = Waktu pengujian model habis.;
     title = Pengaturan model bahasa;
     verifying = Memverifikasi penginstal…;

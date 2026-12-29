@@ -55,7 +55,7 @@ Spellbook platform library for its Eto platform
 **`ModelSettingsWindow`** is a `Dialog<DialogResult>`. It takes a configuration
 and makes an editable copy. Show it with `ShowModal` and read its
 **`Configuration`** property when the dialog returns `DialogResult.Ok`. The
-host chooses when to prepare the model and save its settings. The dialog offers
+host saves the settings. The dialog offers
 field and model choices for Ollama, an OpenAI-compatible API or GitHub Copilot,
 and shows only the fields that the selected provider needs. **Test Model**
 sends a short test message through the chosen provider, with the current values
@@ -69,6 +69,13 @@ if(dialog.ShowModal(this) == DialogResult.Ok)
 	settingsFile.Save(configuration, password);      // settingsFile: ModelConfigurationFile
 }
 ```
+
+With Ollama, **OK** prepares the selected model before the dialog closes: a
+local server is started, or installed on Windows, and a missing model is
+downloaded. The dialog shows the progress and **Stop** ends the download. If the
+preparation fails, the user can go back or accept the settings anyway. The host
+does not need to call `PrepareAsync` itself. **Test Model** offers the same
+preparation if the model is missing, and tests the model afterwards.
 
 Select **GitHub Copilot** to list the models available to the current Copilot
 account. **Sign in with GitHub…** opens the GitHub.com sign-in in the default

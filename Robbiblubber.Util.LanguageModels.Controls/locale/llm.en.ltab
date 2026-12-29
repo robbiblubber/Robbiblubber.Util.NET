@@ -6,7 +6,7 @@ data
     api.auth.rejected = The endpoint rejected the API key. Check that the key belongs to this provider.;
     api.auth.required = This endpoint requires an API key.;
     cancel = Cancel;
-    choose = Choose a model or enter its name. The selected model is prepared when you save Settings.;
+    choose = Choose a model or enter its name. OK downloads a missing model.;
     copilot = GitHub Copilot;
     copilot.account = Signed in to GitHub Copilot as $USER.;
     copilot.browser = Finish signing in in your browser, then return here.;
@@ -38,7 +38,7 @@ data
     local = Ollama;
     model = Model;
     model.remote.missing = “$MODEL” is not installed on this Ollama server. Have its administrator install it or select an installed model.;
-    offline = Ollama is started or installed when you save Settings.;
+    offline = Ollama is not running. OK starts it\, or installs it if necessary\, and downloads a missing model.;
     ok = OK;
     password.confirm = Confirm;
     password.create = Set Password;
@@ -48,6 +48,7 @@ data
     password.set.prompt = Set a password for “$FILE”.;
     password.unlock = Unlock model configuration;
     password.unlock.prompt = Enter the password for “$FILE”.;
+    prepare.failed = The model could not be prepared: $ERROR\n\nUse these settings anyway?;
     provider = Provider;
     remote = OpenAI-compatible API;
     saving = Saving configuration…;
@@ -60,16 +61,18 @@ data
     test.azure.badrequest = Azure rejected the chat request (HTTP 400). Use your resource’s /openai/v1/ base URL and a deployment that supports Chat Completions.;
     test.badrequest = The provider rejected the chat request (HTTP 400). Check the base address and model.;
     test.choose = Select a model or enter its ID first.;
+    test.download = The model “$MODEL” is not installed. Download it now?;
     test.empty = The model responded but returned no text for the test message.;
     test.error.code = Provider code: $CODE;
     test.error.parameter = Parameter: $PARAMETER;
     test.forbidden = The provider denied access to chat or to this model.;
     test.invalid = The endpoint did not return an OpenAI-compatible chat response.;
     test.limit = The provider returned HTTP 429 without specifying the limit. Check your API account or try again later.;
-    test.local.unavailable = If local Ollama or the model is missing, save Settings to prepare it and then try again.;
+    test.local.unavailable = Ollama is not running or the model is not installed. OK starts Ollama and downloads the model\; you can test it afterwards.;
     test.notfound = The provider could not find this model or chat endpoint. Check the model ID and base address.;
     test.ok = The model returned a response.;
     test.running = Sending a short test message…;
+    test.start = Ollama is not running. Start it now\, and download the model if it is missing?;
     test.timeout = The model test timed out.;
     title = Language model settings;
     verifying = Verifying installer…;

@@ -45,9 +45,16 @@ Eto.Forms](../Robbiblubber.Util.LanguageModels.Controls.Eto/readme.md).
 
 **`ModelSettingsWindow`** takes a configuration and makes an editable copy.
 Read its **`Configuration`** property when the dialog returns `DialogResult.OK`.
-The host chooses when to prepare the model and save its settings. The dialog
+The host saves the settings. The dialog
 offers field and model choices for Ollama, an OpenAI-compatible API or GitHub
 Copilot. **Test Model** sends a short test message through the chosen provider.
+
+With Ollama, **OK** prepares the selected model before the dialog closes: a
+local server is started, or installed on Windows, and a missing model is
+downloaded. The dialog shows the progress and **Stop** ends the download. If the
+preparation fails, the user can go back or accept the settings anyway. The host
+does not need to call `PrepareAsync` itself. **Test Model** offers the same
+preparation if the model is missing, and tests the model afterwards.
 
 Select **GitHub Copilot** to list the models available to the current
 Copilot account. **Sign in with GitHub…** opens the GitHub.com sign-in in

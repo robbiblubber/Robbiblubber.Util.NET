@@ -11,6 +11,30 @@ using Robbiblubber.Util.LocalOllama;
 internal static class _ModelCatalog
 {
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// private static members                                                                                           //
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+	/// <summary>Built-in downloadable text models of the Ollama library, grouped by family.</summary>
+	/// <remarks>The recommendations of a local server are mostly cloud models, which are left out, so they cannot replace this list.</remarks>
+	private static readonly string[] _Downloads =
+	[
+		"gemma4:e2b", "gemma4:e4b", "gemma4:12b", "gemma4:26b", "gemma4:31b",
+		"gemma3:1b", "gemma3:4b", "gemma3:12b", "gemma3:27b",
+		"translategemma:4b", "translategemma:12b", "translategemma:27b",
+		"qwen3.8:27b", "qwen3.6:27b", "qwen3.6:35b",
+		"qwen3.5:2b", "qwen3.5:4b", "qwen3.5:9b", "qwen3.5:27b",
+		"qwen3:4b", "qwen3:8b", "qwen3:14b", "qwen3:30b",
+		"gpt-oss:20b", "gpt-oss:120b",
+		"ministral-3:3b", "ministral-3:8b", "ministral-3:14b", "mistral-small3.2:24b",
+		"llama3.2:1b", "llama3.2:3b", "llama3.1:8b",
+		"granite4.2:3b", "granite4.2:8b", "granite4.2:30b",
+		"phi4:14b", "aya-expanse:8b", "aya-expanse:32b",
+		"deepseek-r1:8b", "deepseek-r1:14b", "deepseek-r1:32b"
+	];
+
+
+
+	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// private static methods                                                                                           //
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -20,8 +44,7 @@ internal static class _ModelCatalog
 	/// <returns>Returns installed IDs first, followed by unique downloadable choices.</returns>
 	internal static string[] _Choices(IEnumerable<string> installed, IEnumerable<string> recommendations)
 	{
-		string[] defaults = ["gemma3:4b", "gemma3:1b", "qwen3:4b", "qwen3:8b"];
-		return installed.Concat(recommendations).Concat(defaults).DistinctBy(_ModelKey, StringComparer.OrdinalIgnoreCase).ToArray();
+		return installed.Concat(recommendations).Concat(_Downloads).DistinctBy(_ModelKey, StringComparer.OrdinalIgnoreCase).ToArray();
 	}
 
 

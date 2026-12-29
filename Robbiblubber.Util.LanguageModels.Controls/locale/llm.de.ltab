@@ -6,7 +6,7 @@ data
     api.auth.rejected = Der Endpunkt hat den API-Key abgelehnt. Prüfe, ob der Schlüssel zu diesem Anbieter gehört.;
     api.auth.required = Dieser Endpunkt benötigt einen API-Key.;
     cancel = Abbrechen;
-    choose = Wähle ein Modell oder gib seinen Namen ein. Beim Speichern der Einstellungen wird das Modell vorbereitet.;
+    choose = Wähle ein Modell oder gib seinen Namen ein. Fehlt es noch\, wird es mit OK heruntergeladen.;
     copilot = GitHub Copilot;
     copilot.account = Bei GitHub Copilot als $USER angemeldet.;
     copilot.browser = Schließe die Anmeldung im Browser ab und kehre dann hierher zurück.;
@@ -38,7 +38,7 @@ data
     local = Ollama;
     model = Modell;
     model.remote.missing = „$MODEL“ ist auf diesem Ollama-Server nicht installiert. Lass es dort installieren oder wähle ein vorhandenes Modell.;
-    offline = Ollama wird beim Speichern der Einstellungen gestartet oder installiert.;
+    offline = Ollama läuft nicht. Mit OK wird es gestartet oder installiert und ein fehlendes Modell heruntergeladen.;
     ok = OK;
     password.confirm = Bestätigen;
     password.create = Kennwort festlegen;
@@ -48,6 +48,7 @@ data
     password.set.prompt = Lege ein Kennwort für „$FILE“ fest.;
     password.unlock = Modellkonfiguration entsperren;
     password.unlock.prompt = Gib das Kennwort für „$FILE“ ein.;
+    prepare.failed = Das Modell konnte nicht vorbereitet werden: $ERROR\n\nEinstellungen trotzdem übernehmen?;
     provider = Anbieter;
     remote = OpenAI-kompatible API;
     saving = Konfiguration wird gespeichert …;
@@ -60,16 +61,18 @@ data
     test.azure.badrequest = Azure hat die Chat-Anfrage abgelehnt (HTTP 400). Verwende die Basisadresse deiner Ressource mit /openai/v1/ und ein Deployment, das Chat Completions unterstützt.;
     test.badrequest = Der Anbieter hat die Chat-Anfrage abgelehnt (HTTP 400). Prüfe Basisadresse und Modell.;
     test.choose = Wähle zuerst ein Modell oder gib seine ID ein.;
+    test.download = Das Modell „$MODEL“ ist nicht installiert. Jetzt herunterladen?;
     test.empty = Das Modell hat geantwortet, aber keinen Text zurückgegeben.;
     test.error.code = Anbietercode: $CODE;
     test.error.parameter = Parameter: $PARAMETER;
     test.forbidden = Der Anbieter hat den Zugriff auf Chat oder dieses Modell verweigert.;
     test.invalid = Der Endpunkt hat keine OpenAI-kompatible Chat-Antwort geliefert.;
     test.limit = Der Anbieter meldet HTTP 429 ohne nähere Angabe. Prüfe dein API-Konto oder versuche es später erneut.;
-    test.local.unavailable = Falls Ollama oder das Modell lokal fehlt, speichere zuerst die Einstellungen und wiederhole dann den Test.;
+    test.local.unavailable = Ollama läuft nicht oder das Modell ist nicht installiert. Mit OK wird Ollama gestartet und das Modell heruntergeladen. Danach kannst du es testen.;
     test.notfound = Der Anbieter konnte dieses Modell oder den Chat-Endpunkt nicht finden. Prüfe Modell-ID und Basisadresse.;
     test.ok = Das Modell hat geantwortet.;
     test.running = Kurze Testnachricht wird gesendet …;
+    test.start = Ollama läuft nicht. Jetzt starten und das Modell herunterladen\, falls es fehlt?;
     test.timeout = Zeitüberschreitung beim Modelltest.;
     title = Sprachmodell konfigurieren;
     verifying = Installer wird geprüft …;
